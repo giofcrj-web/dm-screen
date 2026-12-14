@@ -1,0 +1,1249 @@
+<title>DM screen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a new DM, private to the DM, used every session
+   IDEA the inside of a real DM screen plus the campaign binder behind it
+   PICTURE this session's prep, the combat tracker and the threat meters
+   COLOUR white or deep green-black ground, plains green leading, wheat gold support, blood red for damage
+   TYPE Cinzel for titles, Inter for tools, EB Garamond for read-aloud prose
+   LAYOUT laptop: tabs on the left, up-now, dice and quick note on the right; phone: header, tabs, then the side tools */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1411);--panel:light-dark(#f2f5f0,#162019);--ink:light-dark(#142019,#e6ede8);--mute:light-dark(#53615a,#9aa99f);--line:light-dark(#d5ddd5,#283630);--green:light-dark(#1f5c45,#62b58e);--greenbg:light-dark(#e3efe8,#1a2d23);--gold:light-dark(#9a6b0c,#e2b14c);--red:light-dark(#b8322a,#f0705f);--hdr:light-dark(#1b4a36,#132a1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:40px}
+button:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+button.pri{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0c1410);font-weight:600}
+button.warn{color:var(--red)}
+input,textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--hdr);color:#f2f5ef;padding-block:18px 0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+.top .row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{font-size:clamp(26px,3.4vw,38px)}
+.top p{margin:4px 0 0;color:#c9d8cd}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(8,20,14,.55);backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:13px;color:#f2f5ef}
+.dot{width:9px;height:9px;border-radius:50%;background:#e2b14c}
+nav.tabs{display:flex;gap:2px;margin-top:16px;overflow-x:auto}
+nav.tabs button{flex:none;border:0;border-radius:8px 8px 0 0;background:transparent;color:#c9d8cd;padding:10px 16px;font-weight:500;white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.grid{display:grid;gap:24px;padding-block:20px 40px}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1fr) 380px}aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.dicebox>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}
+.dicebox[open]>summary{margin-bottom:10px}
+.dicebox>.dicein>*+*{margin-top:14px}
+.mnow{display:flex;align-items:center;gap:10px;min-height:40px}.mnow b{font-size:17px}
+.eq{width:18px;height:18px;display:inline-grid;grid-template-columns:repeat(3,1fr);gap:2px;align-items:end;flex:none}.eq i{background:var(--green);display:block;border-radius:1px;animation:eqb 1.1s ease-in-out infinite}.eq i:nth-child(1){height:60%}.eq i:nth-child(2){height:100%;animation-delay:.3s}.eq i:nth-child(3){height:40%;animation-delay:.6s}
+@keyframes eqb{50%{transform:scaleY(.45)}}.eq i{transform-origin:bottom}@media (prefers-reduced-motion:reduce){.eq i{animation:none}}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mbtn{display:flex;align-items:center;min-height:40px;padding:6px 10px;font-size:13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-decoration:none}
+.mbtn:hover{border-color:var(--green)}.mbtn.on{border-color:var(--green);background:var(--greenbg);font-weight:600}
+.shd{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+.mpills{display:inline-flex;gap:6px;flex-wrap:wrap}
+.mpill{display:inline-flex;align-items:center;gap:4px;font:600 13px Inter,sans-serif;border:1px solid var(--green);color:var(--green);background:var(--greenbg);border-radius:99px;padding:3px 12px;min-height:32px;text-decoration:none;white-space:nowrap}
+.mpill.alt{border-color:var(--line);color:var(--mute);background:transparent;font-weight:500}
+.mpill:hover{border-color:var(--green);color:var(--green)}
+.fmus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px dashed var(--green);border-radius:10px;padding:8px 12px;font-size:14px}
+.stack>*+*{margin-top:14px}
+.scene h3{font-size:20px}
+.meta{color:var(--mute);font-size:13px;margin-top:2px}
+blockquote{font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.45;margin:12px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--bg);border-radius:0 8px 8px 0}
+.scene ul{margin:8px 0 0;padding-left:20px}
+.scene li{margin:3px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.upnow{font-family:Cinzel,serif;font-size:26px;line-height:1.15}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px;display:block}
+.muted{color:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%}
+.scroll{overflow-x:auto}
+.ct td,.ct th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.ct th{font-size:12px;color:var(--mute);font-weight:600}
+.ct tr.cur{background:var(--greenbg)}
+.ct tr.cur td:first-child{box-shadow:inset 4px 0 0 var(--green)}
+.ct input{width:64px;padding:6px;font-size:15px}
+.ct input.cond{width:110px}
+#qa{width:100%;font-size:15px}
+.pform .pt{float:right;margin:0 0 8px 12px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:92px;height:92px;min-height:0;background:#efece4}
+.pform .pt img{display:block;width:100%;height:100%;object-fit:cover}
+.card .pt{float:right;margin:0 0 8px 12px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:92px;height:92px;min-height:0;background:#efece4}
+.card .pt img,.gpt img{display:block;width:100%;height:100%;object-fit:cover}
+.gpt{float:right;margin:0 0 6px 10px;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:84px;height:84px;min-height:0;background:#efece4}
+.trbar{margin-bottom:12px;padding:8px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--gold) 14%,var(--bg));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+#gbub .gcanon{font-size:11px;color:var(--green);font-weight:600;margin:-2px 0 6px}
+.rollnote{text-align:center;font-size:13px;font-weight:600;color:var(--gold);min-height:0}
+.rollnote:empty{display:none}
+.critbox{border-top:1px dashed var(--line);padding-top:10px}
+.critbox>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}
+.critbox[open]>summary{margin-bottom:8px}
+.critbox[open]{display:grid;gap:8px}
+.critbox input{width:100%}
+.cdout{white-space:pre-line;font-size:13px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cdout:empty{display:none}
+.cdout .cdt{font-family:Cinzel,Georgia,serif;font-size:20px;color:var(--green)}
+.hr-mode{display:grid;gap:4px;font-size:12px;color:var(--mute);margin-top:10px}
+.qaout{white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:340px;overflow:auto}
+.hp{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bar{width:70px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar i.low{background:var(--red)}
+.side{font-size:11px;font-weight:600;border-radius:4px;padding:2px 6px;background:var(--line)}
+.side.foe{background:color-mix(in srgb,var(--red) 22%,transparent);color:var(--red)}
+.side.pc{background:color-mix(in srgb,var(--green) 22%,transparent);color:var(--green)}
+.addf{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;align-items:end}
+.addf label{font-size:12px;color:var(--mute);display:grid;gap:4px}
+.dice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dice button{font-weight:600}
+.roll{font-family:Cinzel,serif;font-size:40px;text-align:center;color:var(--green);min-height:46px}
+.hist{font-size:13px;color:var(--mute);min-height:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.card h3{font-size:17px}
+.srcpill{display:inline-block;vertical-align:middle;font:600 11px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-left:6px;border:1px solid;white-space:nowrap}
+.srcpill.book{color:light-dark(#7a5208,#e9c16e);border-color:light-dark(#d9b866,#7a6430);background:light-dark(#fbf3df,#2a2414)}
+.srcpill.wiki{color:light-dark(#1f4f80,#8dbbec);border-color:light-dark(#9cc0e6,#2f4f72);background:light-dark(#eaf2fb,#16212d)}
+.srcpill.created{color:var(--mute);border-color:var(--line);background:light-dark(#f1f4f2,#18201c)}
+.lk{clear:both;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.lk summary{cursor:pointer;list-style:none;font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);min-height:28px;display:flex;align-items:center;gap:6px}
+.lk summary::-webkit-details-marker{display:none}.lk summary::before{content:"▸";font-size:13px}.lk[open] summary::before{content:"▾"}
+.lk ul{margin:2px 0 0;padding-left:18px}.lk li{margin:3px 0;font-size:14px}
+.pcmark{font:600 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#fff;background:var(--green);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.stat{font-size:14px}
+.stat b{color:var(--gold)}
+.chat{display:grid;gap:10px;max-height:460px;overflow-y:auto;padding-right:4px}
+.msg{padding:10px 12px;border-radius:10px;white-space:pre-wrap}
+.msg.me{background:var(--greenbg);justify-self:end;max-width:85%}
+.msg.ai{background:var(--bg);border:1px solid var(--line)}
+textarea{width:100%;resize:vertical}
+.toc{display:flex;flex-wrap:wrap;gap:6px}
+.toc button{min-height:34px;padding:4px 10px;font-size:13px}
+.scene{scroll-margin-top:12px}
+.prose p,.prose li{max-width:72ch}
+.prose ul,.prose ol{padding-left:22px}
+.prose li{margin:4px 0}
+table.plan{margin:8px 0;font-size:14px}
+table.plan td,table.plan th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.plan td:nth-child(2){white-space:nowrap}
+.tip{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.tip b{color:var(--gold)}
+.tip ul{margin:6px 0 0;padding-left:20px}
+.tip li{margin:4px 0;max-width:72ch}
+.verdict{font-family:Cinzel,serif;font-size:clamp(30px,4vw,44px);line-height:1.05}
+.v0{color:var(--mute)}.v1{color:var(--green)}.v2{color:var(--green)}.v3{color:var(--gold)}.v4{color:var(--red)}
+.dbar{position:relative;height:74px;margin-top:4px}
+.dbar .zones{position:absolute;left:0;right:0;top:14px;height:16px;display:flex;border-radius:8px;overflow:hidden}
+.dbar .zones i{display:block;height:100%}
+.dbar .legend{position:absolute;top:36px;left:0;right:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
+.dbar .legend span{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.dbar .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#msearch{width:100%}
+.dbar .mark{position:absolute;top:0;height:34px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.dbar .mark b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+.encgrid{display:grid;gap:16px}
+@media(min-width:760px){.encgrid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.erow .cnt{display:flex;align-items:center;gap:6px}
+.erow .cnt button{min-height:36px;padding:4px 10px}
+.mres{display:grid;gap:4px}
+.mres button{text-align:left;display:flex;justify-content:space-between;gap:8px}
+.mres small,.erow small{color:var(--mute)}
+.plevels{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.plevels label{font-size:12px;color:var(--mute);display:grid;gap:4px}
+div.warn{border-left:3px solid var(--red);padding:6px 10px;background:color-mix(in srgb,var(--red) 8%,transparent);border-radius:0 8px 8px 0}
+.sugg{margin:0;padding-left:20px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.thumb{padding:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid;text-align:left;width:min(100%,220px)}
+.thumb img{display:block;width:100%;height:130px;object-fit:cover}
+.thumb span{font-size:12px;color:var(--mute);padding:6px 8px;line-height:1.3}
+.thumb.big{width:100%}
+.thumb.big img{height:auto;max-height:70vh;object-fit:contain;background:#efece4}
+.mapfig{margin:0}
+.mapfig figcaption{margin-top:8px}
+#lb{position:fixed;inset:0;z-index:10;background:rgba(10,14,12,.92);display:grid;grid-template-rows:auto minmax(0,1fr);color:#f2f5ef}
+#lb[hidden]{display:none}
+.lbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.lbbar button{background:#1b2a22;color:#f2f5ef;border-color:#3a4a41}
+.lbarea{overflow:auto;display:grid;place-items:center;padding:8px}
+#lbimg{max-width:100%;max-height:100%;object-fit:contain}
+#lb.full .lbarea{place-items:start}
+#lb.full #lbimg{max-width:none;max-height:none}
+.saved{font-size:12px;color:var(--mute)}
+@media(max-width:600px){.ct input.cond{width:90px}blockquote{font-size:17px}}
+
+.gl{text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,var(--green) 70%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help;border-radius:3px}
+.gl:hover,.gl:focus-visible,.gl.on{background:color-mix(in srgb,var(--green) 14%,transparent);outline:none}
+#gbub{position:fixed;z-index:20;width:min(340px,calc(100vw - 24px));max-height:min(60vh,420px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:14px;line-height:1.45}
+#gbub[hidden]{display:none}
+#gbub .gk{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--gold)}
+#gbub h4{font-family:Cinzel,Georgia,serif;font-size:17px;margin:2px 0 6px;line-height:1.15}
+#gbub p{margin:0 0 6px}
+#gbub .gstat{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.subt{font-size:13px;color:#d9e4dc;margin-top:2px}
+header.top{--banner:none;--bpos:62% 22%;background:linear-gradient(0deg,rgba(12,30,22,.92) 0%,rgba(12,30,22,0) 40%),linear-gradient(90deg,rgba(12,30,22,.93) 0%,rgba(12,30,22,.74) 34%,rgba(12,30,22,.18) 70%,rgba(12,30,22,.04) 100%),var(--banner) var(--bpos)/cover no-repeat,#1b4a36;padding-top:calc(env(safe-area-inset-top,0px) + 34px);position:relative}
+header.top h1{text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.hdrr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.theme{display:inline-flex;gap:2px;background:rgba(8,20,14,.55);backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:3px}
+.theme button{min-height:30px;padding:3px 12px;border:0;border-radius:99px;background:transparent;color:#d9e4dc;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.theme button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.theme button:hover{color:#fff}
+.theme button[aria-checked=true]{background:#f2f5ef;color:#142019;font-weight:600}
+.credit{position:absolute;right:max(4vw,16px);top:calc(env(safe-area-inset-top,0px) + 8px);font-size:11px;color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+@media(max-width:600px){header.top{background:linear-gradient(0deg,rgba(12,30,22,.95) 0%,rgba(12,30,22,.6) 60%,rgba(12,30,22,.38) 100%),var(--banner) var(--bpos)/cover no-repeat,#1b4a36}.credit{display:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sessrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.sessrow select{background:rgba(255,255,255,.12);color:#f2f5ef;border-color:rgba(255,255,255,.3);max-width:100%;font-weight:500}
+.sessrow select option{color:#142019;background:#fff}
+.badge{font-size:12px;font-weight:600;border-radius:99px;padding:3px 10px;background:rgba(255,255,255,.15)}
+.badge:empty{display:none}
+.panel .badge{background:var(--line)}
+.panel .badge.st-ready{background:color-mix(in srgb,var(--green) 25%,transparent);color:var(--green)}
+.panel .badge.st-draft{background:color-mix(in srgb,var(--gold) 25%,transparent);color:var(--gold)}
+.sum h2{font-size:clamp(24px,3vw,32px);margin:8px 0 4px}
+.sum.isdraft{border-style:dashed;border-color:var(--gold)}
+.h2{font-size:22px;margin-top:8px}
+.scene.isdone>*:not(.snote){opacity:.55}
+.scene.live{border-color:color-mix(in srgb,var(--gold) 60%,var(--line));box-shadow:inset 4px 0 0 var(--gold)}
+.panel .badge.st-live{background:color-mix(in srgb,var(--gold) 25%,transparent);color:var(--gold)}
+.toc button.tlive{border-color:color-mix(in srgb,var(--gold) 55%,var(--line))}
+.lnpcs{display:grid;gap:10px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.lnpc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.snb{margin-top:8px;align-items:center}
+.snb button{min-height:34px;padding:4px 10px;font-size:13px}
+.detours{margin-top:4px}
+.detours .lbl{margin:12px 0 6px}
+.detours .dnote{font-weight:400;font-size:12px;margin-left:6px}
+.detours .dchip{min-height:34px;padding:4px 12px;font-size:13px;border-radius:99px;color:var(--ink);background:var(--bg)}
+.detours .dchip.prep{border-color:color-mix(in srgb,var(--gold) 60%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--bg))}
+.dots{display:flex;gap:6px;margin-top:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+.world{border-color:color-mix(in srgb,var(--red) 35%,var(--line));box-shadow:inset 4px 0 0 var(--red)}
+.world summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer}
+.world summary::-webkit-details-marker{display:none}
+.world summary::before{content:"▸";color:var(--red);font-size:14px}
+.world[open] summary::before{content:"▾"}
+.world .wt{font-family:Cinzel,Georgia,serif;font-size:20px;color:var(--ink)}
+.wmgrid{display:grid;gap:10px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.wmv{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.wmv p{margin:6px 0 0}
+.wmh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}
+.wmst{font-size:12px;font-weight:600;color:var(--mute)}
+.wmst.up{color:var(--red)}
+.meter.wm{margin:8px 0 2px}
+.meter.wm span{font-size:10px;padding:3px 1px}
+.snote{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.snote textarea{width:100%;min-height:44px;resize:vertical;overflow:auto;font-size:15px;line-height:1.45;background:var(--bg)}
+.snote textarea:not(:placeholder-shown){border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.snote .lbl{display:flex;justify-content:space-between;gap:8px}
+.nsum{padding:12px 0;border-bottom:1px solid var(--line)}
+.nsum:last-child{border-bottom:0}
+.nsh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.nsh button{min-height:32px;padding:4px 10px;font-size:13px}
+.nbody{white-space:pre-wrap}
+.qnto{font-size:12px;color:var(--mute)}
+.phases{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.phase.cur{border-color:var(--green);box-shadow:inset 0 4px 0 var(--green)}
+.phase h3{font-size:18px;margin:4px 0}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:10px 0 0}
+.kv dt{font-weight:600;color:var(--mute)}
+.kv dd{margin:0}
+.threads{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.thread h3{font-size:18px}
+.ptin{margin:10px 0 4px;border-top:1px solid var(--line);padding-top:8px}
+.ptin .ptl{font:600 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:4px}
+.ptin ul{margin:0;padding-left:18px}.ptin li{margin:3px 0;font-size:14px}
+.ptr{font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;margin-right:4px;background:var(--line);color:var(--mute)}
+.ptr.main{background:var(--greenbg);color:var(--green)}
+table.ptg{table-layout:fixed;font-size:14px}
+table.ptg th,table.ptg td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+table.ptg thead th{font-size:13px;color:var(--mute);font-weight:600}
+table.ptg tbody th{text-align:left;font-weight:600;width:34%;overflow-wrap:anywhere}
+table.ptg thead th:first-child{width:34%}
+.ptc{min-height:32px;padding:4px 6px;font-size:12px;font-weight:600;width:100%;max-width:84px;color:var(--mute)}
+.ptc.main{background:var(--greenbg);color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.ptc[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:1px}
+.ptn{color:var(--line);font-size:18px}
+#ptdetail{margin:10px 0 0;font-size:14px}
+@media (max-width:560px){table.ptg .tn{display:none}}
+.meter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:10px 0 6px}
+.meter span{font-size:11px;text-align:center;padding:5px 2px;border-radius:5px;background:var(--line);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter span.past{background:color-mix(in srgb,var(--red) 30%,transparent);color:var(--ink)}
+.meter span.now{background:var(--red);color:#fff;font-weight:600}
+.stages{list-style:none;margin:12px 0 10px 6px;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.stages li{position:relative;padding:0 0 14px 8px}
+.stages li:last-child{padding-bottom:2px}
+.stages li::before{content:"";position:absolute;left:-26px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--line)}
+.stages li.past::before{background:color-mix(in srgb,var(--red) 35%,var(--panel));border-color:color-mix(in srgb,var(--red) 50%,transparent)}
+.stages li.now::before{background:var(--red);border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
+.stages .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stages li.now .sh b{color:var(--red)}
+.here{font-size:11px;font-weight:600;background:var(--red);color:#fff;border-radius:99px;padding:1px 8px}
+.stages dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 10px;margin:5px 0 0;font-size:14px}
+.stages dt{color:var(--mute);font-weight:600}
+.stages dd{margin:0}
+@media(max-width:480px){.stages dl{grid-template-columns:minmax(0,1fr);gap:0}.stages dt{margin-top:5px}}
+details summary{cursor:pointer;font-weight:500;color:var(--green)}
+details.panel summary{color:var(--ink)}
+details[open] summary{margin-bottom:8px}
+.hooks{margin:0;padding-left:20px}
+.hooks li{margin:6px 0}
+.pgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pform label{display:grid;gap:4px;font-size:12px;color:var(--mute);margin-top:8px}
+.pform input,.pform textarea{width:100%}
+.rvintro{margin:0 0 4px}
+.rv{padding:0;overflow:hidden}
+.rv>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 16px}
+.rv>summary::-webkit-details-marker{display:none}
+.rv>summary h3{margin:0;flex:1 1 220px;font-size:18px}
+.rv[open]>summary{border-bottom:1px solid var(--line)}
+.rvb{padding:14px 16px;display:grid;gap:12px}
+.rchip{font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--mute);white-space:nowrap}
+.rchip.bld{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent);background:color-mix(in srgb,var(--gold) 10%,var(--bg))}
+.rchip.don{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent);background:var(--greenbg)}
+.rbar{display:flex;gap:3px}.rbar i{width:16px;height:6px;border-radius:3px;background:var(--line)}.rbar i.on{background:var(--green)}.rbar i.st{background:var(--gold)}
+.rtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.rtwo{grid-template-columns:1fr}}
+.rbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.rlab{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;color:var(--mute);margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.rtruth .rt{filter:blur(6px);user-select:none;transition:filter .15s}
+.rtruth.show .rt{filter:none;user-select:auto}
+.rshow{font:inherit;font-size:12px;font-weight:600;color:var(--green);background:none;border:0;padding:0;cursor:pointer;text-transform:none;letter-spacing:0}
+.rcl{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px dashed var(--line);cursor:pointer}
+.rcl:first-child{border-top:0}
+.rcl input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--green);flex:none}
+.rcl .rs{font-size:12px;font-weight:700;color:var(--green);width:30px;flex:none;margin-top:2px}
+.rcl.done .rtx{color:var(--mute)}
+.rfair{font-size:12px;color:var(--gold);font-weight:600;margin-left:4px}
+.rmeta p{margin:0 0 6px}.rmeta p:last-child{margin:0}
+.plant{background:color-mix(in srgb,var(--gold) 8%,var(--panel));border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.plant>summary{color:var(--gold)}
+.plant .rcl{border-top-color:color-mix(in srgb,var(--gold) 30%,transparent)}
+.plant .rtw{font-weight:600}
+</style>
+
+<div id="dmview">
+<header class="top wrap" id="hdr">
+  <span class="credit" id="credit"></span>
+  <div class="row">
+    <div>
+      <h1 id="campname">Your campaign</h1><div class="subt" id="subt">DM screen</div>
+      <div class="sessrow"><label for="sesspick" class="vh">Session</label><select id="sesspick" aria-label="Session"><option>Loading…</option></select><span class="badge" id="sessbadge"></span></div>
+    </div>
+    <div class="hdrr">
+      <div class="theme" role="radiogroup" aria-label="Language" id="langsw"><button role="radio" data-lang="en" aria-checked="true">EN</button><button role="radio" data-lang="pt" aria-checked="false">PT-BR</button></div>
+      <div class="theme" role="radiogroup" aria-label="Color theme" id="theme">
+        <button role="radio" data-th="light" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Light</button>
+        <button role="radio" data-th="auto" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>Auto</button>
+        <button role="radio" data-th="dark" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Dark</button>
+      </div>
+      <span class="chip"><span class="dot"></span><span id="chiptxt">No fight running</span></span>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="run">Run the session</button>
+    <button role="tab" data-t="combat">Combat</button>
+    <button role="tab" data-t="enc">Encounters</button>
+    <button role="tab" data-t="ref">NPCs &amp; rules</button>
+    <button role="tab" data-t="camp">Campaign</button>
+    <button role="tab" data-t="rev">Reveals</button>
+    <button role="tab" data-t="maps">Maps</button>
+    <button role="tab" data-t="ask">Ask Claude</button>
+    <button role="tab" data-t="notes">Notes log</button>
+  </nav>
+</header>
+
+<div class="grid wrap">
+<main>
+  <div class="trbar" id="trbar" hidden></div>
+  <section id="t-run" class="stack">
+    <div id="sesssum"></div>
+    <div id="scenes" class="stack"><p class="muted">Loading your campaign…</p></div>
+  </section>
+
+  <section id="t-combat" class="stack" hidden>
+    <div class="panel">
+      <div class="btns" style="align-items:center"><button id="prev">◀ Back</button><strong id="rnd" style="font-family:Cinzel,serif;font-size:20px">Round 1</strong><button class="pri" id="next">Next turn ▶</button></div>
+      <div class="scroll" style="margin-top:12px"><table class="ct"><thead><tr><th>Init</th><th>Name</th><th>HP</th><th>Change HP</th><th>AC</th><th>Conditions</th><th></th></tr></thead><tbody id="ctbody"></tbody></table></div>
+      <p class="muted" id="ctempty">No one in the fight yet. Add the players below, then load a fight.</p>
+    </div>
+    <div class="panel stack">
+      <span class="lbl" id="presetlbl">Load a fight from this session's prep (monsters roll their own initiative)</span>
+      <div class="btns" id="presets"></div>
+      <div class="fmus" id="fmusic" hidden></div>
+      <span class="lbl">Add a combatant (for players, type the initiative they rolled)</span>
+      <form id="addf" class="addf">
+        <label>Name<input id="an" required placeholder="e.g. Kael"></label>
+        <label>Side<select id="as"><option value="pc">Player</option><option value="foe">Enemy</option><option value="ally">Ally</option></select></label>
+        <label>Initiative<input id="ai" type="number" placeholder="rolled"></label>
+        <label>Max HP<input id="ah" type="number" min="1" placeholder="12"></label>
+        <label>AC<input id="aa" type="number" placeholder="14"></label>
+        <button class="pri" type="submit">Add</button>
+      </form>
+      <div class="btns"><button id="addparty">Add my party</button><button id="clearfoes">Remove enemies and allies</button><button id="clearall" class="warn">Clear everyone</button></div>
+    </div>
+  </section>
+
+  <section id="t-enc" class="stack" hidden>
+    <div class="panel stack">
+      <div class="btns" style="justify-content:space-between;align-items:baseline"><div><span class="lbl" style="margin:0">This fight is</span><div class="verdict" id="verdict">–</div></div><div class="muted" id="encxp" style="text-align:right"></div></div>
+      <div class="dbar" id="dbar"></div>
+      <div id="encwarn" class="stack"></div>
+      <div id="encsugg"></div>
+      <div class="btns"><button class="pri" id="tocombat">Send to combat tracker</button><button id="askenc">Ask Claude about this fight</button><button id="encclear">Clear monsters</button></div>
+    </div>
+    <div class="encgrid">
+      <div class="panel stack">
+        <span class="lbl">Monsters in this fight</span>
+        <div id="enclist"></div>
+        <span class="lbl">Add a monster</span>
+        <input id="msearch" placeholder="Search monsters, e.g. goblin, wolf, owlbear" autocomplete="off">
+        <div id="mresults" class="mres"></div>
+        <span class="lbl">This session's fights</span>
+        <div class="btns" id="encpresets"></div>
+      </div>
+      <div class="panel stack">
+        <span class="lbl">Your party</span>
+        <div class="btns" style="align-items:center"><button id="pminus" aria-label="One fewer player">−</button><strong id="pcount" style="font-size:18px">7 players</strong><button id="pplus" aria-label="One more player">+</button></div>
+        <div id="plevels" class="plevels"></div>
+        <button id="useparty" hidden>Use the levels from my party</button>
+        <label class="muted" style="display:grid;gap:4px">Aim for<select id="target"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">Deadly</option></select></label>
+        <p class="muted" style="margin:0">Uses the 2014 Dungeon Master's Guide method: monster XP is multiplied for groups, then compared with your party's thresholds. It's a guide, not a guarantee: a monster that starts wounded or runs away is easier than the number says.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-ref" class="stack" hidden><div id="refbody" class="stack"></div></section>
+
+  <section id="t-camp" class="stack" hidden><div id="campbody" class="stack"><p class="muted">Loading your campaign…</p></div></section>
+
+  <section id="t-rev" class="stack" hidden><div id="revbody" class="stack"><p class="muted">Loading your campaign…</p></div></section>
+
+  <section id="t-maps" class="stack" hidden>
+    <p class="muted" style="margin:0">Maps and pictures you added. Tap one to open it full screen, then tap "Full size" to zoom in and drag around.</p>
+    <div id="mapsbody" class="stack"></div>
+  </section>
+
+  <section id="t-ask" class="stack" hidden>
+    <div class="panel stack">
+      <p class="muted" style="margin:0">Quick help mid-session: a rules call, an NPC's reaction, a name, or what to do when the players go off-script. Claude knows your campaign, your party and this session's prep.</p>
+      <div class="btns" id="quick"></div>
+      <div class="chat" id="chat"></div>
+      <form id="askf" class="stack"><textarea id="q" rows="3" placeholder="e.g. The bard wants to calm the beast with music. How do I run that?"></textarea><div class="btns"><button class="pri" type="submit" id="askbtn">Ask</button><button type="button" id="clearchat">New conversation</button></div></form>
+      <p class="muted" id="asknote" hidden></p>
+    </div>
+  </section>
+
+  <section id="t-notes" class="stack" hidden>
+    <div class="panel stack">
+      <span class="lbl" id="noteslbl">What happened this session</span>
+      <p class="muted" style="margin:0">Everything you write in the notes box under each section of the Run tab gathers here. After the session, ask Claude to read these notes: it updates the campaign and rewrites the next session's draft to match.</p>
+      <div id="notesum"></div>
+    </div>
+    <div class="panel stack">
+      <span class="lbl">Other notes</span>
+      <p class="muted" style="margin:0">Anything that doesn't belong to one scene: how the night went, what the players loved, ideas for later.</p>
+      <textarea id="notes" rows="8" placeholder="- Everyone loved the innkeeper&#10;- Next time: add a puzzle"></textarea>
+      <span class="saved" id="savedmsg"></span>
+    </div>
+  </section>
+</main>
+
+<aside class="stack">
+  <details class="panel dicebox plant" id="plantbox" open hidden><summary id="planthd">Plant tonight</summary><div class="stack dicein" id="plantin"></div></details>
+  <div class="panel stack">
+    <span class="lbl">Up now</span>
+    <div class="upnow" id="upname">–</div>
+    <div class="muted" id="updetail">Start a fight in the Combat tab.</div>
+    <div class="btns"><button class="pri" id="next2">Next turn ▶</button></div>
+  </div>
+  <form class="panel stack" id="qaf">
+    <span class="lbl">Ask Claude</span>
+    <textarea id="qa" rows="2" placeholder="e.g. What's the DC to calm a panicked horse?"></textarea>
+    <div class="btns"><button class="pri" type="submit" id="qabtn">Ask</button><button type="button" id="qamore">Open full chat</button></div>
+    <div class="qaout" id="qaout" hidden aria-live="polite"></div>
+  </form>
+  <details class="panel dicebox" id="dicebox" open>
+    <summary>Dice</summary>
+    <div class="stack dicein">
+    <div class="roll" id="roll" aria-live="polite">–</div>
+    <div class="rollnote" id="rollnote" aria-live="polite"></div>
+    <div class="dice" id="dice"></div>
+    <div class="btns" style="align-items:center"><label class="muted">Modifier <input id="mod" type="number" value="0" style="width:70px"></label><label class="muted"><input type="radio" name="adv" value="0" checked> Normal</label><label class="muted"><input type="radio" name="adv" value="1"> Adv.</label><label class="muted"><input type="radio" name="adv" value="-1"> Disadv.</label></div>
+    <div class="hist" id="hist"></div>
+    <details class="critbox" id="critbox">
+      <summary>Crit damage (house rule)</summary>
+      <input id="cdx" placeholder="e.g. 1d8+3+2d6" aria-label="Damage dice" autocomplete="off">
+      <div class="btns"><select id="cdw" aria-label="Who attacks"><option value="player">Player attack</option><option value="monster">Monster attack</option></select><button id="cdgo" type="button">Roll crit</button></div>
+      <div class="cdout" id="cdout" aria-live="polite"></div>
+    </details>
+    </div>
+  </details>
+  <details class="panel dicebox" id="musicbox" open hidden>
+    <summary id="mushd">Music</summary>
+    <div class="stack dicein"><div class="mnow" id="mnow" aria-live="polite"></div><div class="mgrid" id="mgrid"></div></div>
+  </details>
+  <p class="muted" id="sync"></p>
+</aside>
+</div>
+</div>
+
+<div id="gbub" hidden role="tooltip"></div>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer"><div class="lbbar"><span id="lbcap"></span><div class="btns"><button id="lbzoom">Full size</button><button id="lbclose">Close</button></div></div><div class="lbarea"><img id="lbimg" alt=""></div></div>
+
+<script>/* PT-BR interface dictionary for the DM screen (English text → Brazilian Portuguese).
+   Official Brazilian D&D 5e terms: CA, PV, CD, ND, vantagem, desvantagem, Mestre, PO. */
+window.UI_PT={
+"Reveals":"Revelações",
+"- Everyone loved the innkeeper\n- Next time: add a puzzle":"- Todo mundo amou o taverneiro\n- Próxima vez: incluir um enigma",
+"Maps and pictures you added. Tap one to open it full screen, then tap \"Full size\" to zoom in and drag around.":"Mapas e imagens que você adicionou. Toque em um para abrir em tela cheia, depois toque em \"Tamanho real\" para ampliar e arrastar.",
+
+"4 players":"4 jogadores",
+"AC":"CA","HP":"PV","Add":"Adicionar","Init":"Inic.","Initiative":"Iniciativa","Name":"Nome","Side":"Lado","Max HP":"PV máx.",
+"Add a combatant (for players, type the initiative they rolled)":"Adicionar combatente (para jogadores, digite a iniciativa que tiraram)",
+"Add a monster":"Adicionar monstro","Add my party":"Adicionar meu grupo","Adv.":"Vant.","Disadv.":"Desv.","Normal":"Normal",
+"Aim for":"Objetivo","Ally":"Aliado","Enemy":"Inimigo","Player":"Jogador",
+"Anything that doesn't belong to one scene: how the night went, what the players loved, ideas for later.":"Tudo o que não pertence a uma cena: como foi a noite, o que os jogadores amaram, ideias para depois.",
+"Art: the gods above the city, book p. 27":"Arte: os deuses sobre a cidade, livro p. 27",
+"Ask":"Perguntar","Ask Claude":"Perguntar ao Claude","Ask Claude about this fight":"Perguntar ao Claude sobre este combate",
+"Auto":"Auto","Light":"Claro","Dark":"Escuro","Color theme":"Tema de cores","Language":"Idioma",
+"Campaign":"Campanha","Combat":"Combate","Encounters":"Encontros","Maps":"Mapas","NPCs & rules":"PNJs e regras","Notes log":"Registro de notas","Run the session":"Conduzir a sessão",
+"Change HP":"Alterar PV","Conditions":"Condições","Clear everyone":"Remover todos","Clear monsters":"Limpar monstros","Close":"Fechar",
+"DM screen":"Escudo do Mestre","Your campaign":"Sua campanha",
+"Trivial":"Trivial","Easy":"Fácil","Medium":"Médio","Hard":"Difícil","Deadly":"Mortal",
+"Dice":"Dados","Modifier":"Modificador",
+"Everything you write in the notes box under each section of the Run tab gathers here. After the session, ask Claude to read these notes: it updates the campaign and rewrites the next session's draft to match.":"Tudo o que você escreve na caixa de notas de cada seção da aba Conduzir aparece aqui. Depois da sessão, peça ao Claude para ler estas notas: ele atualiza a campanha e reescreve o rascunho da próxima sessão.",
+"Full size":"Tamanho real","Fit to screen":"Ajustar à tela","Image viewer":"Visualizador de imagens",
+"Load a fight from this session's prep (monsters roll their own initiative)":"Carregar um combate preparado para esta sessão (os monstros rolam a própria iniciativa)",
+"Loading your campaign…":"Carregando sua campanha…","Loading…":"Carregando…",
+"Monsters in this fight":"Monstros neste combate","New conversation":"Nova conversa","Next turn ▶":"Próximo turno ▶","◀ Back":"◀ Voltar",
+"No fight running":"Nenhum combate em andamento",
+"No one in the fight yet. Add the players below, then load a fight.":"Ninguém no combate ainda. Adicione os jogadores abaixo e depois carregue um combate.",
+"One fewer player":"Um jogador a menos","One more player":"Um jogador a mais","Open full chat":"Abrir conversa completa","Other notes":"Outras notas",
+"Quick help mid-session: a rules call, an NPC's reaction, a name, or what to do when the players go off-script. Claude knows your campaign, your party and this session's prep.":"Ajuda rápida durante a sessão: uma regra, a reação de um PNJ, um nome ou o que fazer quando os jogadores saem do roteiro. O Claude conhece sua campanha, seu grupo e a preparação desta sessão.",
+"Remove enemies and allies":"Remover inimigos e aliados",
+"Search monsters, e.g. goblin, wolf, owlbear":"Buscar monstros, ex.: goblin, lobo, owlbear",
+"Send to combat tracker":"Enviar para o rastreador de combate","Session":"Sessão",
+"Start a fight in the Combat tab.":"Comece um combate na aba Combate.",
+"This fight is":"Este combate é","This session's fights":"Combates desta sessão","Up now":"Vez de",
+"Use the levels from my party":"Usar os níveis do meu grupo",
+"Uses the 2014 Dungeon Master's Guide method: monster XP is multiplied for groups, then compared with your party's thresholds. It's a guide, not a guarantee: a monster that starts wounded or runs away is easier than the number says.":"Usa o método do Guia do Mestre de 2014: o XP dos monstros é multiplicado para grupos e comparado aos limites do seu grupo. É um guia, não uma garantia: um monstro que começa ferido ou foge é mais fácil do que o número indica.",
+"What happened this session":"O que aconteceu nesta sessão","Your party":"Seu grupo",
+"e.g. Kael":"ex.: Kael","rolled":"rolada",
+"e.g. The bard wants to calm the beast with music. How do I run that?":"ex.: O bardo quer acalmar a fera com música. Como conduzo isso?",
+"e.g. What's the DC to calm a panicked horse?":"ex.: Qual a CD para acalmar um cavalo em pânico?",
+"+ Add a character":"+ Adicionar personagem","+ New scene from my note":"+ Nova cena a partir da minha nota",
+"Add characters in the Campaign tab first":"Adicione personagens na aba Campanha primeiro",
+"Added live":"Criada ao vivo","Adventure hooks":"Ganchos de aventura","Anything to remember about this":"Algo a lembrar sobre isto",
+"Asking Claude is turned off for this page.":"Perguntar ao Claude está desativado para esta página.",
+"Asking Claude works when this page is open on claude.ai.":"Perguntar ao Claude funciona quando esta página está aberta no claude.ai.",
+"Backstory":"História pregressa","Character name":"Nome do personagem","Personal goal":"Objetivo pessoal","Race and class":"Raça e classe","Level":"Nível","Player ":"Jogador ",
+"Claude is busy right now. Try again in a minute.":"O Claude está ocupado agora. Tente de novo em um minuto.",
+"Claude is busy right now. Use \"+ New scene from my note\" to try again in a minute.":"O Claude está ocupado agora. Use \"+ Nova cena a partir da minha nota\" para tentar de novo em um minuto.",
+"Click again to clear everyone":"Clique de novo para remover todos","Click again to remove":"Clique de novo para remover",
+"Connects to:":"Conecta-se a:","Creating scenes needs Ask Claude to be allowed for this page.":"Criar cenas exige que Perguntar ao Claude esteja permitido nesta página.",
+"Creating scenes works when this page is open on claude.ai.":"Criar cenas funciona quando esta página está aberta no claude.ai.",
+"Current":"Atual","DM tips":"Dicas para o Mestre","Discoverable:":"Descobrível:","Obvious:":"Óbvio:","Secret:":"Segredo:",
+"Dmg":"Dano","Heal":"Curar","Done":"Feito","Save":"Salvar","Remove":"Remover","Saved":"Salvo","Saving…":"Salvando…","Added":"Adicionado",
+"Each one grows a stage whenever the players ignore it for a session. Claude updates the stages after reading your notes.":"Cada uma avança um estágio sempre que os jogadores a ignoram por uma sessão. O Claude atualiza os estágios depois de ler suas notas.",
+"Edit in the Run tab":"Editar na aba Conduzir",
+"Even one fewer monster stays above your target. Swap in a weaker monster, or have the strongest one start wounded or flee early.":"Mesmo com um monstro a menos o combate fica acima do objetivo. Troque por um monstro mais fraco, ou faça o mais forte começar ferido ou fugir cedo.",
+"Give me a name for a villager":"Me dê um nome para um aldeão","How do I run a stealth check here?":"Como conduzo um teste de furtividade aqui?",
+"A player is quiet. How do I bring them in?":"Um jogador está quieto. Como o trago para o jogo?","The players want to do something I didn't plan for":"Os jogadores querem fazer algo que eu não planejei",
+"What does this monster do on its turn?":"O que este monstro faz no turno dele?",
+"How the party can stop it:":"Como o grupo pode impedir:","Speeds it up:":"Acelera:","If the party never comes:":"Se o grupo nunca vier:","Situation:":"Situação:","Ways in:":"Como entrar:",
+"Looks:":"Aparência:","Voice:":"Voz:","Wants:":"Quer:",
+"Lost the connection to saved data. Reload the page to reconnect.":"A conexão com os dados salvos caiu. Recarregue a página para reconectar.",
+"Lost the connection to saved notes. Reload the page to reconnect.":"A conexão com as notas salvas caiu. Recarregue a página para reconectar.",
+"Lots of monsters: this fight will take a long time to run. Group identical monsters and give them one initiative.":"Muitos monstros: este combate vai demorar. Agrupe monstros iguais e use uma iniciativa só para eles.",
+"New scene":"Nova cena","No NPC cards for this session yet. The full cast is in the Campaign tab.":"Ainda não há fichas de PNJ para esta sessão. O elenco completo está na aba Campanha.",
+"No characters yet. Add one for each player.":"Nenhum personagem ainda. Adicione um para cada jogador.","No match.":"Nada encontrado.",
+"No monsters yet. Search below or load one of this session's fights.":"Nenhum monstro ainda. Busque abaixo ou carregue um dos combates desta sessão.",
+"No prepared fights in this session.":"Nenhum combate preparado nesta sessão.","None in this session.":"Nenhum nesta sessão.",
+"No scene notes yet. Write them in the box at the bottom of each section on the Run tab.":"Ainda não há notas de cena. Escreva-as na caixa no fim de cada seção da aba Conduzir.",
+"No sessions are saved yet. Ask Claude to add your campaign's sessions to this screen.":"Ainda não há sessões salvas. Peça ao Claude para adicionar as sessões da sua campanha.",
+"No sessions yet":"Nenhuma sessão ainda","No stat blocks for this session yet. Search any monster in the Encounters tab.":"Ainda não há fichas de criatura para esta sessão. Busque qualquer monstro na aba Encontros.",
+"Players see":"Os jogadores veem","Pushed back by":"Recua com","Triggered by":"Disparado por",
+"Read aloud":"Ler em voz alta","Ready to run":"Pronta para jogar","Draft":"Rascunho","Played":"Jogada",
+"Ready-made situations":"Situações prontas","Remove this scene":"Remover esta cena","Rewrite this scene":"Reescrever esta cena",
+"Rewriting works when this page is open on claude.ai.":"Reescrever funciona quando esta página está aberta no claude.ai.",
+"Rules at a glance":"Regras em resumo","Stat blocks":"Fichas de criatura",
+"Storage is full: changes are not being saved.":"O armazenamento está cheio: as alterações não estão sendo salvas.",
+"Could not save just now; it will retry with your next change.":"Não foi possível salvar agora; tentará de novo na próxima alteração.",
+"That scene could not be written. Use \"+ New scene from my note\" to try again.":"Não foi possível escrever essa cena. Use \"+ Nova cena a partir da minha nota\" para tentar de novo.",
+"The campaign":"A campanha","The cast":"O elenco","The threats":"As ameaças","The long-term plan":"O plano de longo prazo","The party":"O grupo",
+"The campaign overview isn't saved yet. Ask Claude to add it.":"O resumo da campanha ainda não foi salvo. Peça ao Claude para adicioná-lo.",
+"The monster list could not load. Reload the page to try again.":"A lista de monstros não carregou. Recarregue a página para tentar de novo.",
+"The rewrite did not go through, so the old version is kept.":"A reescrita não funcionou, então a versão antiga foi mantida.",
+"This screen loads your campaign from claude.ai. Open it there, signed in to your account.":"Esta tela carrega sua campanha do claude.ai. Abra-a lá, conectado à sua conta.",
+"What happened here? Player choices, changes to the plan, names you made up…":"O que aconteceu aqui? Escolhas dos jogadores, mudanças no plano, nomes que você inventou…",
+"What the players can learn, every stage, and how to stop it":"O que os jogadores podem descobrir, cada estágio e como impedir",
+"What's changed":"O que mudou","You are here":"Você está aqui","Your notes":"Suas notas","Writing…":"Escrevendo…",
+"Write a note first, e.g. \"Players head to the tavern.\"":"Escreva uma nota primeiro, ex.: \"Os jogadores vão à taverna.\"",
+"· this campaign":"· desta campanha",
+"Type in each character, including their backstory and personal goal. Then ask Claude to weave the backstories in: it writes a personal thread for each character and adds their moments to the upcoming sessions.":"Cadastre cada personagem, com história pregressa e objetivo pessoal. Depois peça ao Claude para entrelaçar as histórias: ele escreve um fio pessoal para cada personagem e adiciona os momentos deles às próximas sessões.",
+
+
+
+
+
+
+"Character":"Personagem","Place":"Lugar","Group":"Grupo","Creature":"Criatura","Item":"Item","Term":"Termo","Note":"Nota",
+"NPCs in this session":"PNJs nesta sessão","Translating to Portuguese":"Traduzindo para o português"
+};
+window.RULES_PT=[
+['Definindo uma CD','Fácil 10 · Médio 13–15 · Difícil 20. Na dúvida, use 13. Só peça um teste quando a falha for interessante.'],
+['Vantagem','Role dois d20 e fique com o maior (desvantagem: o menor). Conceda por planos inteligentes, ajuda, terreno elevado.'],
+['Um turno','Deslocamento até o valor da criatura + uma ação (ataque, magia, Disparada, Esquiva, Ajuda, Esconder, Desengajar) + uma ação bônus só se alguma característica conceder + uma reação por rodada.'],
+['Ataques','d20 + bônus de ataque contra a CA; igual ou maior acerta. Um 20 natural é crítico: role os dados de dano duas vezes.'],
+['0 PV','Inconsciente. No seu turno faz um teste de resistência contra a morte (d20): 10+ é sucesso, 3 sucessos = estável, 3 falhas = morto. 20 natural: volta com 1 PV. Qualquer cura o acorda.'],
+['Agarrado','Deslocamento 0. Para escapar: uma ação para superar a CD de fuga com Atletismo ou Acrobacia.'],
+['Caído','Levantar custa metade do deslocamento. Ataques corpo a corpo contra ele têm vantagem; à distância, desvantagem.'],
+['Descanso curto','1 hora: gaste Dados de Vida para curar. Descanso longo: 8 horas, volta com todos os PV e espaços de magia.'],
+['Inspiração','O Mestre dá por boa interpretação (cada mesa decide o que conta). O jogador gasta para ter vantagem em uma rolagem.'],
+['Na dúvida','Tome uma decisão justa, mantenha o jogo andando e consulte a regra depois.']];
+window.QUICK_PT=['Me dê um nome para um aldeão','Os jogadores querem fazer algo que eu não planejei','Como conduzo um teste de furtividade aqui?','Um jogador está quieto. Como o trago para o jogo?','O que este monstro faz no turno dele?'];
+Object.assign(window.UI_PT,{"The world moved":"O mundo se moveu","Provisional":"Provisório","Offstage":"Nos bastidores","Players notice":"Os jogadores percebem"});
+Object.assign(window.UI_PT,{"From the book, pp. 91 and 141–142":"Do livro, pp. 91 e 141–142","From the book, pp. 141–142 (portrait: book art, p. 141)":"Do livro, pp. 141–142 (retrato: arte do livro, p. 141)","From the book, p. 141":"Do livro, p. 141","From the book, p. 141 (portrait: book art, p. 141)":"Do livro, p. 141 (retrato: arte do livro, p. 141)"});
+
+Object.assign(window.UI_PT,{"Crit damage (house rule)":"Dano crítico (regra da casa)","e.g. 1d8+3+2d6":"ex.: 1d8+3+2d6","Damage dice":"Dados de dano","Who attacks":"Quem ataca","Player attack":"Ataque de jogador","Monster attack":"Ataque de monstro","Roll crit":"Rolar crítico","House rules":"Regras da casa","Applies to":"Vale para","Players only":"Só jogadores","Everyone (monsters too)":"Todos (monstros também)","Off (normal crits)":"Desligada (críticos normais)","Critical hit":"Acerto crítico"});
+</script>
+<script>window.__MONSTERS=[{"n":"Aboleth","cr":"10","xp":5900,"hp":135,"ac":17,"dex":-1,"t":"Large aberration"},{"n":"Acolyte","cr":"1/4","xp":50,"hp":9,"ac":10,"dex":0,"t":"Medium humanoid"},{"n":"Adult Black Dragon","cr":"14","xp":11500,"hp":195,"ac":19,"dex":2,"t":"Huge dragon"},{"n":"Adult Blue Dragon","cr":"16","xp":15000,"hp":225,"ac":19,"dex":0,"t":"Huge dragon"},{"n":"Adult Brass Dragon","cr":"13","xp":10000,"hp":172,"ac":18,"dex":0,"t":"Huge dragon"},{"n":"Adult Bronze Dragon","cr":"15","xp":13000,"hp":212,"ac":19,"dex":0,"t":"Huge dragon"},{"n":"Adult Copper Dragon","cr":"14","xp":11500,"hp":184,"ac":18,"dex":1,"t":"Huge dragon"},{"n":"Adult Gold Dragon","cr":"17","xp":18000,"hp":256,"ac":19,"dex":2,"t":"Huge dragon"},{"n":"Adult Green Dragon","cr":"15","xp":13000,"hp":207,"ac":19,"dex":1,"t":"Huge dragon"},{"n":"Adult Red Dragon","cr":"17","xp":18000,"hp":256,"ac":19,"dex":0,"t":"Huge dragon"},{"n":"Adult Silver Dragon","cr":"16","xp":15000,"hp":243,"ac":19,"dex":0,"t":"Huge dragon"},{"n":"Adult White Dragon","cr":"13","xp":10000,"hp":200,"ac":18,"dex":0,"t":"Huge dragon"},{"n":"Air Elemental","cr":"5","xp":1800,"hp":90,"ac":15,"dex":5,"t":"Large elemental"},{"n":"Ancient Black Dragon","cr":"21","xp":33000,"hp":367,"ac":22,"dex":2,"t":"Gargantuan dragon"},{"n":"Ancient Blue Dragon","cr":"23","xp":50000,"hp":481,"ac":22,"dex":0,"t":"Gargantuan dragon"},{"n":"Ancient Brass Dragon","cr":"20","xp":25000,"hp":297,"ac":20,"dex":0,"t":"Gargantuan dragon"},{"n":"Ancient Bronze Dragon","cr":"22","xp":41000,"hp":444,"ac":22,"dex":0,"t":"Gargantuan dragon"},{"n":"Ancient Copper Dragon","cr":"21","xp":33000,"hp":350,"ac":21,"dex":1,"t":"Gargantuan dragon"},{"n":"Ancient Gold Dragon","cr":"24","xp":62000,"hp":546,"ac":22,"dex":2,"t":"Gargantuan dragon"},{"n":"Ancient Green Dragon","cr":"22","xp":41000,"hp":385,"ac":21,"dex":1,"t":"Gargantuan dragon"},{"n":"Ancient Red Dragon","cr":"24","xp":62000,"hp":546,"ac":22,"dex":0,"t":"Gargantuan dragon"},{"n":"Ancient Silver Dragon","cr":"23","xp":50000,"hp":487,"ac":22,"dex":0,"t":"Gargantuan dragon"},{"n":"Ancient White Dragon","cr":"20","xp":25000,"hp":333,"ac":20,"dex":0,"t":"Gargantuan dragon"},{"n":"Androsphinx","cr":"17","xp":18000,"hp":199,"ac":17,"dex":0,"t":"Large monstrosity"},{"n":"Animated Armor","cr":"1","xp":200,"hp":33,"ac":18,"dex":0,"t":"Medium construct"},{"n":"Ankheg","cr":"2","xp":450,"hp":39,"ac":14,"dex":0,"t":"Large monstrosity"},{"n":"Ape","cr":"1/2","xp":100,"hp":19,"ac":12,"dex":2,"t":"Medium beast"},{"n":"Archmage","cr":"12","xp":8400,"hp":99,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Assassin","cr":"8","xp":3900,"hp":78,"ac":15,"dex":3,"t":"Medium humanoid"},{"n":"Awakened Shrub","cr":"0","xp":10,"hp":10,"ac":9,"dex":-1,"t":"Small plant"},{"n":"Awakened Tree","cr":"2","xp":450,"hp":59,"ac":13,"dex":-2,"t":"Huge plant"},{"n":"Axe Beak","cr":"1/4","xp":50,"hp":19,"ac":11,"dex":1,"t":"Large beast"},{"n":"Azer","cr":"2","xp":450,"hp":39,"ac":15,"dex":1,"t":"Medium elemental"},{"n":"Baboon","cr":"0","xp":10,"hp":3,"ac":12,"dex":2,"t":"Small beast"},{"n":"Badger","cr":"0","xp":10,"hp":3,"ac":10,"dex":0,"t":"Tiny beast"},{"n":"Balor","cr":"19","xp":22000,"hp":262,"ac":19,"dex":2,"t":"Huge fiend"},{"n":"Bandit","cr":"1/8","xp":25,"hp":11,"ac":12,"dex":1,"t":"Medium humanoid"},{"n":"Bandit Captain","cr":"2","xp":450,"hp":65,"ac":15,"dex":3,"t":"Medium humanoid"},{"n":"Barbed Devil","cr":"5","xp":1800,"hp":110,"ac":15,"dex":3,"t":"Medium fiend"},{"n":"Basilisk","cr":"3","xp":700,"hp":52,"ac":12,"dex":-1,"t":"Medium monstrosity"},{"n":"Bat","cr":"0","xp":10,"hp":1,"ac":12,"dex":2,"t":"Tiny beast"},{"n":"Bearded Devil","cr":"3","xp":700,"hp":52,"ac":13,"dex":2,"t":"Medium fiend"},{"n":"Behir","cr":"11","xp":7200,"hp":168,"ac":17,"dex":3,"t":"Huge monstrosity"},{"n":"Berserker","cr":"2","xp":450,"hp":67,"ac":13,"dex":1,"t":"Medium humanoid"},{"n":"Black Bear","cr":"1/2","xp":100,"hp":19,"ac":11,"dex":0,"t":"Medium beast"},{"n":"Black Dragon Wyrmling","cr":"2","xp":450,"hp":33,"ac":17,"dex":2,"t":"Medium dragon"},{"n":"Black Pudding","cr":"4","xp":1100,"hp":85,"ac":7,"dex":-3,"t":"Large ooze"},{"n":"Blink Dog","cr":"1/4","xp":50,"hp":22,"ac":13,"dex":3,"t":"Medium fey"},{"n":"Blood Hawk","cr":"1/8","xp":25,"hp":7,"ac":12,"dex":2,"t":"Small beast"},{"n":"Blue Dragon Wyrmling","cr":"3","xp":700,"hp":52,"ac":17,"dex":0,"t":"Medium dragon"},{"n":"Boar","cr":"1/4","xp":50,"hp":11,"ac":11,"dex":0,"t":"Medium beast"},{"n":"Bone Devil","cr":"9","xp":5000,"hp":142,"ac":19,"dex":3,"t":"Large fiend"},{"n":"Brass Dragon Wyrmling","cr":"1","xp":100,"hp":16,"ac":16,"dex":0,"t":"Medium dragon"},{"n":"Bronze Dragon Wyrmling","cr":"2","xp":450,"hp":32,"ac":17,"dex":0,"t":"Medium dragon"},{"n":"Brown Bear","cr":"1","xp":200,"hp":34,"ac":11,"dex":0,"t":"Large beast"},{"n":"Bugbear","cr":"1","xp":200,"hp":27,"ac":16,"dex":2,"t":"Medium humanoid"},{"n":"Bulette","cr":"5","xp":1800,"hp":94,"ac":17,"dex":0,"t":"Large monstrosity"},{"n":"Camel","cr":"1/8","xp":25,"hp":15,"ac":9,"dex":-1,"t":"Large beast"},{"n":"Cat","cr":"0","xp":10,"hp":2,"ac":12,"dex":2,"t":"Tiny beast"},{"n":"Centaur","cr":"2","xp":450,"hp":45,"ac":12,"dex":2,"t":"Large monstrosity"},{"n":"Chain Devil","cr":"8","xp":3900,"hp":85,"ac":16,"dex":2,"t":"Medium fiend"},{"n":"Chimera","cr":"6","xp":2300,"hp":114,"ac":14,"dex":0,"t":"Large monstrosity"},{"n":"Chuul","cr":"4","xp":1100,"hp":93,"ac":16,"dex":0,"t":"Large aberration"},{"n":"Clay Golem","cr":"9","xp":5000,"hp":133,"ac":14,"dex":-1,"t":"Large construct"},{"n":"Cloaker","cr":"8","xp":3900,"hp":78,"ac":14,"dex":2,"t":"Large aberration"},{"n":"Cloud Giant","cr":"9","xp":5000,"hp":200,"ac":14,"dex":0,"t":"Huge giant"},{"n":"Cockatrice","cr":"1/2","xp":100,"hp":27,"ac":11,"dex":1,"t":"Small monstrosity"},{"n":"Commoner","cr":"0","xp":10,"hp":4,"ac":10,"dex":0,"t":"Medium humanoid"},{"n":"Constrictor Snake","cr":"1/4","xp":50,"hp":13,"ac":12,"dex":2,"t":"Large beast"},{"n":"Copper Dragon Wyrmling","cr":"1","xp":200,"hp":22,"ac":16,"dex":1,"t":"Medium dragon"},{"n":"Couatl","cr":"4","xp":1100,"hp":97,"ac":19,"dex":5,"t":"Medium celestial"},{"n":"Crab","cr":"0","xp":10,"hp":2,"ac":11,"dex":0,"t":"Tiny beast"},{"n":"Crocodile","cr":"1/2","xp":100,"hp":19,"ac":12,"dex":0,"t":"Large beast"},{"n":"Cult Fanatic","cr":"2","xp":450,"hp":22,"ac":13,"dex":2,"t":"Medium humanoid"},{"n":"Cultist","cr":"1/8","xp":25,"hp":9,"ac":12,"dex":1,"t":"Medium humanoid"},{"n":"Darkmantle","cr":"1/2","xp":100,"hp":22,"ac":11,"dex":1,"t":"Small monstrosity"},{"n":"Death Dog","cr":"1","xp":200,"hp":39,"ac":12,"dex":2,"t":"Medium monstrosity"},{"n":"Deep Gnome (Svirfneblin)","cr":"1/2","xp":50,"hp":16,"ac":15,"dex":2,"t":"Small humanoid"},{"n":"Deer","cr":"0","xp":10,"hp":4,"ac":13,"dex":3,"t":"Medium beast"},{"n":"Deva","cr":"10","xp":5900,"hp":136,"ac":17,"dex":4,"t":"Medium celestial"},{"n":"Dire Wolf","cr":"1","xp":200,"hp":37,"ac":14,"dex":2,"t":"Large beast"},{"n":"Djinni","cr":"11","xp":7200,"hp":161,"ac":17,"dex":2,"t":"Large elemental"},{"n":"Doppelganger","cr":"3","xp":700,"hp":52,"ac":14,"dex":4,"t":"Medium monstrosity"},{"n":"Draft Horse","cr":"1/4","xp":50,"hp":19,"ac":10,"dex":0,"t":"Large beast"},{"n":"Dragon Turtle","cr":"17","xp":18000,"hp":341,"ac":20,"dex":0,"t":"Gargantuan dragon"},{"n":"Dretch","cr":"1/4","xp":25,"hp":18,"ac":11,"dex":0,"t":"Small fiend"},{"n":"Drider","cr":"6","xp":2300,"hp":123,"ac":19,"dex":3,"t":"Large monstrosity"},{"n":"Drow","cr":"1/4","xp":50,"hp":13,"ac":15,"dex":2,"t":"Medium humanoid"},{"n":"Druid","cr":"2","xp":450,"hp":27,"ac":11,"dex":1,"t":"Medium humanoid"},{"n":"Dryad","cr":"1","xp":200,"hp":22,"ac":11,"dex":1,"t":"Medium fey"},{"n":"Duergar","cr":"1","xp":200,"hp":26,"ac":16,"dex":0,"t":"Medium humanoid"},{"n":"Dust Mephit","cr":"1/2","xp":100,"hp":17,"ac":12,"dex":2,"t":"Small elemental"},{"n":"Eagle","cr":"0","xp":10,"hp":3,"ac":12,"dex":2,"t":"Small beast"},{"n":"Earth Elemental","cr":"5","xp":1800,"hp":126,"ac":17,"dex":-1,"t":"Large elemental"},{"n":"Efreeti","cr":"11","xp":7200,"hp":200,"ac":17,"dex":1,"t":"Large elemental"},{"n":"Elephant","cr":"4","xp":1100,"hp":76,"ac":12,"dex":-1,"t":"Huge beast"},{"n":"Elk","cr":"1/4","xp":50,"hp":13,"ac":10,"dex":0,"t":"Large beast"},{"n":"Erinyes","cr":"12","xp":8400,"hp":153,"ac":18,"dex":3,"t":"Medium fiend"},{"n":"Ettercap","cr":"2","xp":450,"hp":44,"ac":13,"dex":2,"t":"Medium monstrosity"},{"n":"Ettin","cr":"4","xp":1100,"hp":85,"ac":12,"dex":-1,"t":"Large giant"},{"n":"Fire Elemental","cr":"5","xp":1800,"hp":102,"ac":13,"dex":3,"t":"Large elemental"},{"n":"Fire Giant","cr":"9","xp":5000,"hp":162,"ac":18,"dex":-1,"t":"Huge giant"},{"n":"Flesh Golem","cr":"5","xp":1800,"hp":93,"ac":9,"dex":-1,"t":"Medium construct"},{"n":"Flying Snake","cr":"1/8","xp":25,"hp":5,"ac":14,"dex":4,"t":"Tiny beast"},{"n":"Flying Sword","cr":"1/4","xp":50,"hp":17,"ac":17,"dex":2,"t":"Small construct"},{"n":"Frog","cr":"0","xp":0,"hp":1,"ac":11,"dex":1,"t":"Tiny beast"},{"n":"Frost Giant","cr":"8","xp":3900,"hp":138,"ac":15,"dex":-1,"t":"Huge giant"},{"n":"Gargoyle","cr":"2","xp":450,"hp":52,"ac":15,"dex":0,"t":"Medium elemental"},{"n":"Gelatinous Cube","cr":"2","xp":450,"hp":84,"ac":6,"dex":-4,"t":"Large ooze"},{"n":"Ghast","cr":"2","xp":450,"hp":36,"ac":13,"dex":3,"t":"Medium undead"},{"n":"Ghost","cr":"4","xp":1100,"hp":45,"ac":11,"dex":1,"t":"Medium undead"},{"n":"Ghoul","cr":"1","xp":200,"hp":22,"ac":12,"dex":2,"t":"Medium undead"},{"n":"Giant Ape","cr":"7","xp":2900,"hp":157,"ac":12,"dex":2,"t":"Huge beast"},{"n":"Giant Badger","cr":"1/4","xp":50,"hp":13,"ac":10,"dex":0,"t":"Medium beast"},{"n":"Giant Bat","cr":"1/4","xp":50,"hp":22,"ac":13,"dex":3,"t":"Large beast"},{"n":"Giant Boar","cr":"2","xp":450,"hp":42,"ac":12,"dex":0,"t":"Large beast"},{"n":"Giant Centipede","cr":"1/4","xp":50,"hp":4,"ac":13,"dex":2,"t":"Small beast"},{"n":"Giant Constrictor Snake","cr":"2","xp":450,"hp":60,"ac":12,"dex":2,"t":"Huge beast"},{"n":"Giant Crab","cr":"1/8","xp":25,"hp":13,"ac":15,"dex":2,"t":"Medium beast"},{"n":"Giant Crocodile","cr":"5","xp":1800,"hp":85,"ac":14,"dex":-1,"t":"Huge beast"},{"n":"Giant Eagle","cr":"1","xp":200,"hp":26,"ac":13,"dex":3,"t":"Large beast"},{"n":"Giant Elk","cr":"2","xp":450,"hp":42,"ac":14,"dex":3,"t":"Huge beast"},{"n":"Giant Fire Beetle","cr":"0","xp":10,"hp":4,"ac":13,"dex":0,"t":"Small beast"},{"n":"Giant Frog","cr":"1/4","xp":50,"hp":18,"ac":11,"dex":1,"t":"Medium beast"},{"n":"Giant Goat","cr":"1/2","xp":100,"hp":19,"ac":11,"dex":0,"t":"Large beast"},{"n":"Giant Hyena","cr":"1","xp":200,"hp":45,"ac":12,"dex":2,"t":"Large beast"},{"n":"Giant Lizard","cr":"1/4","xp":50,"hp":19,"ac":12,"dex":1,"t":"Large beast"},{"n":"Giant Octopus","cr":"1","xp":200,"hp":52,"ac":11,"dex":1,"t":"Large beast"},{"n":"Giant Owl","cr":"1/4","xp":50,"hp":19,"ac":12,"dex":2,"t":"Large beast"},{"n":"Giant Poisonous Snake","cr":"1/4","xp":50,"hp":11,"ac":14,"dex":4,"t":"Medium beast"},{"n":"Giant Rat","cr":"1/8","xp":25,"hp":7,"ac":12,"dex":2,"t":"Small beast"},{"n":"Giant Rat (Diseased)","cr":"1/8","xp":25,"hp":7,"ac":12,"dex":2,"t":"Small beast"},{"n":"Giant Scorpion","cr":"3","xp":700,"hp":52,"ac":15,"dex":1,"t":"Large beast"},{"n":"Giant Sea Horse","cr":"1/2","xp":100,"hp":16,"ac":13,"dex":2,"t":"Large beast"},{"n":"Giant Shark","cr":"5","xp":1800,"hp":126,"ac":13,"dex":0,"t":"Huge beast"},{"n":"Giant Spider","cr":"1","xp":200,"hp":26,"ac":14,"dex":3,"t":"Large beast"},{"n":"Giant Toad","cr":"1","xp":200,"hp":39,"ac":11,"dex":1,"t":"Large beast"},{"n":"Giant Vulture","cr":"1","xp":200,"hp":22,"ac":10,"dex":0,"t":"Large beast"},{"n":"Giant Wasp","cr":"1/2","xp":100,"hp":13,"ac":12,"dex":2,"t":"Medium beast"},{"n":"Giant Weasel","cr":"1/8","xp":25,"hp":9,"ac":13,"dex":3,"t":"Medium beast"},{"n":"Giant Wolf Spider","cr":"1/4","xp":50,"hp":11,"ac":13,"dex":3,"t":"Medium beast"},{"n":"Gibbering Mouther","cr":"2","xp":450,"hp":67,"ac":9,"dex":-1,"t":"Medium aberration"},{"n":"Glabrezu","cr":"9","xp":5000,"hp":157,"ac":17,"dex":2,"t":"Large fiend"},{"n":"Gladiator","cr":"5","xp":1800,"hp":112,"ac":16,"dex":2,"t":"Medium humanoid"},{"n":"Gnoll","cr":"1/2","xp":100,"hp":22,"ac":15,"dex":1,"t":"Medium humanoid"},{"n":"Goat","cr":"0","xp":10,"hp":4,"ac":10,"dex":0,"t":"Medium beast"},{"n":"Goblin","cr":"1/4","xp":50,"hp":7,"ac":15,"dex":2,"t":"Small humanoid"},{"n":"Gold Dragon Wyrmling","cr":"3","xp":700,"hp":60,"ac":17,"dex":2,"t":"Medium dragon"},{"n":"Gorgon","cr":"5","xp":1800,"hp":114,"ac":19,"dex":0,"t":"Large monstrosity"},{"n":"Gray Ooze","cr":"1/2","xp":100,"hp":22,"ac":8,"dex":-2,"t":"Medium ooze"},{"n":"Green Dragon Wyrmling","cr":"2","xp":450,"hp":38,"ac":17,"dex":1,"t":"Medium dragon"},{"n":"Green Hag","cr":"3","xp":700,"hp":82,"ac":17,"dex":1,"t":"Medium fey"},{"n":"Grick","cr":"2","xp":450,"hp":27,"ac":14,"dex":2,"t":"Medium monstrosity"},{"n":"Griffon","cr":"2","xp":450,"hp":59,"ac":12,"dex":2,"t":"Large monstrosity"},{"n":"Grimlock","cr":"1/4","xp":50,"hp":11,"ac":11,"dex":1,"t":"Medium humanoid"},{"n":"Guard","cr":"1/8","xp":25,"hp":11,"ac":16,"dex":1,"t":"Medium humanoid"},{"n":"Guardian Naga","cr":"10","xp":5900,"hp":127,"ac":18,"dex":4,"t":"Large monstrosity"},{"n":"Gynosphinx","cr":"11","xp":7200,"hp":136,"ac":17,"dex":2,"t":"Large monstrosity"},{"n":"Half-Red Dragon Veteran","cr":"5","xp":1800,"hp":65,"ac":18,"dex":1,"t":"Medium humanoid"},{"n":"Harpy","cr":"1","xp":200,"hp":38,"ac":11,"dex":1,"t":"Medium monstrosity"},{"n":"Hawk","cr":"0","xp":10,"hp":1,"ac":13,"dex":3,"t":"Tiny beast"},{"n":"Hell Hound","cr":"3","xp":700,"hp":45,"ac":15,"dex":1,"t":"Medium fiend"},{"n":"Hezrou","cr":"8","xp":3900,"hp":136,"ac":16,"dex":3,"t":"Large fiend"},{"n":"Hill Giant","cr":"5","xp":1800,"hp":105,"ac":13,"dex":-1,"t":"Huge giant"},{"n":"Hippogriff","cr":"1","xp":200,"hp":19,"ac":11,"dex":1,"t":"Large monstrosity"},{"n":"Hobgoblin","cr":"1/2","xp":100,"hp":11,"ac":18,"dex":1,"t":"Medium humanoid"},{"n":"Homunculus","cr":"0","xp":10,"hp":5,"ac":13,"dex":2,"t":"Tiny construct"},{"n":"Horned Devil","cr":"11","xp":7200,"hp":178,"ac":18,"dex":3,"t":"Large fiend"},{"n":"Hunter Shark","cr":"2","xp":450,"hp":45,"ac":12,"dex":1,"t":"Large beast"},{"n":"Hydra","cr":"8","xp":3900,"hp":172,"ac":15,"dex":1,"t":"Huge monstrosity"},{"n":"Hyena","cr":"0","xp":10,"hp":5,"ac":11,"dex":1,"t":"Medium beast"},{"n":"Ice Devil","cr":"14","xp":11500,"hp":180,"ac":18,"dex":2,"t":"Large fiend"},{"n":"Ice Mephit","cr":"1/2","xp":100,"hp":21,"ac":11,"dex":1,"t":"Small elemental"},{"n":"Imp","cr":"1","xp":200,"hp":10,"ac":13,"dex":3,"t":"Tiny fiend"},{"n":"Invisible Stalker","cr":"6","xp":2300,"hp":104,"ac":14,"dex":4,"t":"Medium elemental"},{"n":"Iron Golem","cr":"16","xp":15000,"hp":210,"ac":20,"dex":-1,"t":"Large construct"},{"n":"Jackal","cr":"0","xp":10,"hp":3,"ac":12,"dex":2,"t":"Small beast"},{"n":"Killer Whale","cr":"3","xp":700,"hp":90,"ac":12,"dex":0,"t":"Huge beast"},{"n":"Knight","cr":"3","xp":700,"hp":52,"ac":18,"dex":0,"t":"Medium humanoid"},{"n":"Kobold","cr":"1/8","xp":25,"hp":5,"ac":12,"dex":2,"t":"Small humanoid"},{"n":"Kraken","cr":"23","xp":50000,"hp":472,"ac":18,"dex":0,"t":"Gargantuan monstrosity"},{"n":"Lamia","cr":"4","xp":1100,"hp":97,"ac":13,"dex":1,"t":"Large monstrosity"},{"n":"Lemure","cr":"0","xp":10,"hp":13,"ac":7,"dex":-3,"t":"Medium fiend"},{"n":"Lich","cr":"21","xp":33000,"hp":135,"ac":17,"dex":3,"t":"Medium undead"},{"n":"Lion","cr":"1","xp":200,"hp":26,"ac":12,"dex":2,"t":"Large beast"},{"n":"Lizard","cr":"0","xp":10,"hp":2,"ac":10,"dex":0,"t":"Tiny beast"},{"n":"Lizardfolk","cr":"1/2","xp":100,"hp":22,"ac":13,"dex":0,"t":"Medium humanoid"},{"n":"Mage","cr":"6","xp":2300,"hp":40,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Magma Mephit","cr":"1/2","xp":100,"hp":22,"ac":11,"dex":1,"t":"Small elemental"},{"n":"Magmin","cr":"1/2","xp":100,"hp":9,"ac":14,"dex":2,"t":"Small elemental"},{"n":"Mammoth","cr":"6","xp":2300,"hp":126,"ac":13,"dex":-1,"t":"Huge beast"},{"n":"Manticore","cr":"3","xp":700,"hp":68,"ac":14,"dex":3,"t":"Large monstrosity"},{"n":"Marilith","cr":"16","xp":15000,"hp":189,"ac":18,"dex":5,"t":"Large fiend"},{"n":"Mastiff","cr":"1/8","xp":25,"hp":5,"ac":12,"dex":2,"t":"Medium beast"},{"n":"Medusa","cr":"6","xp":2300,"hp":127,"ac":15,"dex":2,"t":"Medium monstrosity"},{"n":"Merfolk","cr":"1/8","xp":25,"hp":11,"ac":11,"dex":1,"t":"Medium humanoid"},{"n":"Merrow","cr":"2","xp":450,"hp":45,"ac":13,"dex":0,"t":"Large monstrosity"},{"n":"Mimic","cr":"2","xp":450,"hp":58,"ac":12,"dex":1,"t":"Medium monstrosity"},{"n":"Minotaur","cr":"3","xp":700,"hp":76,"ac":14,"dex":0,"t":"Large monstrosity"},{"n":"Minotaur Skeleton","cr":"2","xp":450,"hp":67,"ac":12,"dex":0,"t":"Large undead"},{"n":"Mule","cr":"1/8","xp":25,"hp":11,"ac":10,"dex":0,"t":"Medium beast"},{"n":"Mummy","cr":"3","xp":700,"hp":58,"ac":11,"dex":-1,"t":"Medium undead"},{"n":"Mummy Lord","cr":"15","xp":13000,"hp":97,"ac":17,"dex":0,"t":"Medium undead"},{"n":"Nalfeshnee","cr":"13","xp":10000,"hp":184,"ac":18,"dex":0,"t":"Large fiend"},{"n":"Night Hag","cr":"5","xp":1800,"hp":112,"ac":17,"dex":2,"t":"Medium fiend"},{"n":"Nightmare","cr":"3","xp":700,"hp":68,"ac":13,"dex":2,"t":"Large fiend"},{"n":"Noble","cr":"1/8","xp":25,"hp":9,"ac":15,"dex":1,"t":"Medium humanoid"},{"n":"Ochre Jelly","cr":"2","xp":450,"hp":45,"ac":8,"dex":-2,"t":"Large ooze"},{"n":"Octopus","cr":"0","xp":10,"hp":3,"ac":12,"dex":2,"t":"Small beast"},{"n":"Ogre","cr":"2","xp":450,"hp":59,"ac":11,"dex":-1,"t":"Large giant"},{"n":"Ogre Zombie","cr":"2","xp":450,"hp":85,"ac":8,"dex":-2,"t":"Large undead"},{"n":"Oni","cr":"7","xp":2900,"hp":110,"ac":16,"dex":0,"t":"Large giant"},{"n":"Orc","cr":"1/2","xp":100,"hp":15,"ac":13,"dex":1,"t":"Medium humanoid"},{"n":"Otyugh","cr":"5","xp":1800,"hp":114,"ac":14,"dex":0,"t":"Large aberration"},{"n":"Owl","cr":"0","xp":10,"hp":1,"ac":11,"dex":1,"t":"Tiny beast"},{"n":"Owlbear","cr":"3","xp":700,"hp":59,"ac":13,"dex":1,"t":"Large monstrosity"},{"n":"Panther","cr":"1/4","xp":50,"hp":13,"ac":12,"dex":2,"t":"Medium beast"},{"n":"Pegasus","cr":"2","xp":450,"hp":59,"ac":12,"dex":2,"t":"Large celestial"},{"n":"Phase Spider","cr":"3","xp":700,"hp":32,"ac":13,"dex":2,"t":"Large monstrosity"},{"n":"Pit Fiend","cr":"20","xp":25000,"hp":300,"ac":19,"dex":2,"t":"Large fiend"},{"n":"Planetar","cr":"16","xp":15000,"hp":200,"ac":19,"dex":5,"t":"Large celestial"},{"n":"Plesiosaurus","cr":"2","xp":450,"hp":68,"ac":13,"dex":2,"t":"Large beast"},{"n":"Poisonous Snake","cr":"1/8","xp":25,"hp":2,"ac":13,"dex":3,"t":"Tiny beast"},{"n":"Polar Bear","cr":"2","xp":450,"hp":42,"ac":12,"dex":0,"t":"Large beast"},{"n":"Pony","cr":"1/8","xp":25,"hp":11,"ac":10,"dex":0,"t":"Medium beast"},{"n":"Priest","cr":"2","xp":450,"hp":27,"ac":13,"dex":0,"t":"Medium humanoid"},{"n":"Pseudodragon","cr":"1/4","xp":50,"hp":7,"ac":13,"dex":2,"t":"Tiny dragon"},{"n":"Purple Worm","cr":"15","xp":13000,"hp":247,"ac":18,"dex":-2,"t":"Gargantuan monstrosity"},{"n":"Quasit","cr":"1","xp":200,"hp":7,"ac":13,"dex":3,"t":"Tiny fiend"},{"n":"Quipper","cr":"0","xp":10,"hp":1,"ac":13,"dex":3,"t":"Tiny beast"},{"n":"Rakshasa","cr":"13","xp":10000,"hp":110,"ac":16,"dex":3,"t":"Medium fiend"},{"n":"Rat","cr":"0","xp":10,"hp":1,"ac":10,"dex":0,"t":"Tiny beast"},{"n":"Raven","cr":"0","xp":10,"hp":1,"ac":12,"dex":2,"t":"Tiny beast"},{"n":"Red Dragon Wyrmling","cr":"4","xp":1100,"hp":75,"ac":17,"dex":0,"t":"Medium dragon"},{"n":"Reef Shark","cr":"1/2","xp":100,"hp":22,"ac":12,"dex":1,"t":"Medium beast"},{"n":"Remorhaz","cr":"11","xp":7200,"hp":195,"ac":17,"dex":1,"t":"Huge monstrosity"},{"n":"Rhinoceros","cr":"2","xp":450,"hp":45,"ac":11,"dex":-1,"t":"Large beast"},{"n":"Riding Horse","cr":"1/4","xp":25,"hp":13,"ac":10,"dex":0,"t":"Large beast"},{"n":"Roc","cr":"11","xp":7200,"hp":248,"ac":15,"dex":0,"t":"Gargantuan monstrosity"},{"n":"Roper","cr":"5","xp":1800,"hp":93,"ac":20,"dex":-1,"t":"Large monstrosity"},{"n":"Rug of Smothering","cr":"2","xp":450,"hp":33,"ac":12,"dex":2,"t":"Large construct"},{"n":"Rust Monster","cr":"1/2","xp":100,"hp":27,"ac":14,"dex":1,"t":"Medium monstrosity"},{"n":"Saber-Toothed Tiger","cr":"2","xp":450,"hp":52,"ac":12,"dex":2,"t":"Large beast"},{"n":"Sahuagin","cr":"1/2","xp":100,"hp":22,"ac":12,"dex":0,"t":"Medium humanoid"},{"n":"Salamander","cr":"5","xp":1800,"hp":90,"ac":15,"dex":2,"t":"Large elemental"},{"n":"Satyr","cr":"1/2","xp":100,"hp":31,"ac":14,"dex":3,"t":"Medium fey"},{"n":"Scorpion","cr":"0","xp":10,"hp":1,"ac":11,"dex":0,"t":"Tiny beast"},{"n":"Scout","cr":"1/2","xp":100,"hp":16,"ac":13,"dex":2,"t":"Medium humanoid"},{"n":"Sea Hag","cr":"2","xp":450,"hp":52,"ac":14,"dex":1,"t":"Medium fey"},{"n":"Sea Horse","cr":"0","xp":0,"hp":1,"ac":11,"dex":1,"t":"Tiny beast"},{"n":"Shadow","cr":"1/2","xp":100,"hp":16,"ac":12,"dex":2,"t":"Medium undead"},{"n":"Shambling Mound","cr":"5","xp":1800,"hp":136,"ac":15,"dex":-1,"t":"Large plant"},{"n":"Shield Guardian","cr":"7","xp":2900,"hp":142,"ac":17,"dex":-1,"t":"Large construct"},{"n":"Shrieker","cr":"0","xp":10,"hp":13,"ac":5,"dex":-5,"t":"Medium plant"},{"n":"Silver Dragon Wyrmling","cr":"2","xp":450,"hp":45,"ac":17,"dex":0,"t":"Medium dragon"},{"n":"Skeleton","cr":"1/4","xp":50,"hp":13,"ac":13,"dex":2,"t":"Medium undead"},{"n":"Solar","cr":"21","xp":33000,"hp":243,"ac":21,"dex":6,"t":"Large celestial"},{"n":"Specter","cr":"1","xp":200,"hp":22,"ac":12,"dex":2,"t":"Medium undead"},{"n":"Spider","cr":"0","xp":10,"hp":1,"ac":12,"dex":2,"t":"Tiny beast"},{"n":"Spirit Naga","cr":"8","xp":3900,"hp":75,"ac":15,"dex":3,"t":"Large monstrosity"},{"n":"Sprite","cr":"1/4","xp":50,"hp":2,"ac":15,"dex":4,"t":"Tiny fey"},{"n":"Spy","cr":"1","xp":200,"hp":27,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Steam Mephit","cr":"1/4","xp":50,"hp":21,"ac":10,"dex":0,"t":"Small elemental"},{"n":"Stirge","cr":"1/8","xp":25,"hp":2,"ac":14,"dex":3,"t":"Tiny beast"},{"n":"Stone Giant","cr":"7","xp":2900,"hp":126,"ac":17,"dex":2,"t":"Huge giant"},{"n":"Stone Golem","cr":"10","xp":5900,"hp":178,"ac":17,"dex":-1,"t":"Large construct"},{"n":"Storm Giant","cr":"13","xp":10000,"hp":230,"ac":16,"dex":2,"t":"Huge giant"},{"n":"Succubus/Incubus","cr":"4","xp":1100,"hp":66,"ac":15,"dex":3,"t":"Medium fiend"},{"n":"Swarm of Bats","cr":"1/4","xp":50,"hp":22,"ac":12,"dex":2,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Beetles","cr":"1/2","xp":100,"hp":22,"ac":12,"dex":1,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Centipedes","cr":"1/2","xp":100,"hp":22,"ac":12,"dex":1,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Insects","cr":"1/2","xp":100,"hp":22,"ac":12,"dex":1,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Poisonous Snakes","cr":"2","xp":450,"hp":36,"ac":14,"dex":4,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Quippers","cr":"1","xp":200,"hp":28,"ac":13,"dex":3,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Rats","cr":"1/4","xp":50,"hp":24,"ac":10,"dex":0,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Ravens","cr":"1/4","xp":50,"hp":24,"ac":12,"dex":2,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Spiders","cr":"1/2","xp":100,"hp":22,"ac":12,"dex":1,"t":"Medium swarm of Tiny beasts"},{"n":"Swarm of Wasps","cr":"1/2","xp":100,"hp":22,"ac":12,"dex":1,"t":"Medium swarm of Tiny beasts"},{"n":"Tarrasque","cr":"30","xp":155000,"hp":676,"ac":25,"dex":0,"t":"Gargantuan monstrosity"},{"n":"Thug","cr":"1/2","xp":100,"hp":32,"ac":11,"dex":0,"t":"Medium humanoid"},{"n":"Tiger","cr":"1","xp":200,"hp":37,"ac":12,"dex":2,"t":"Large beast"},{"n":"Treant","cr":"9","xp":5000,"hp":138,"ac":16,"dex":-1,"t":"Huge plant"},{"n":"Tribal Warrior","cr":"1/8","xp":25,"hp":11,"ac":12,"dex":0,"t":"Medium humanoid"},{"n":"Triceratops","cr":"5","xp":1800,"hp":95,"ac":13,"dex":-1,"t":"Huge beast"},{"n":"Troll","cr":"5","xp":1800,"hp":84,"ac":15,"dex":1,"t":"Large giant"},{"n":"Tyrannosaurus Rex","cr":"8","xp":3900,"hp":136,"ac":13,"dex":0,"t":"Huge beast"},{"n":"Unicorn","cr":"5","xp":1800,"hp":67,"ac":12,"dex":2,"t":"Large celestial"},{"n":"Vampire Spawn","cr":"5","xp":1800,"hp":82,"ac":15,"dex":3,"t":"Medium undead"},{"n":"Vampire, Bat Form","cr":"13","xp":10000,"hp":144,"ac":16,"dex":4,"t":"Medium undead"},{"n":"Vampire, Mist Form","cr":"13","xp":10000,"hp":144,"ac":16,"dex":4,"t":"Medium undead"},{"n":"Vampire, Vampire Form","cr":"13","xp":10000,"hp":144,"ac":16,"dex":4,"t":"Medium undead"},{"n":"Veteran","cr":"3","xp":700,"hp":58,"ac":17,"dex":1,"t":"Medium humanoid"},{"n":"Violet Fungus","cr":"1/4","xp":50,"hp":18,"ac":5,"dex":-5,"t":"Medium plant"},{"n":"Vrock","cr":"6","xp":2300,"hp":104,"ac":15,"dex":2,"t":"Large fiend"},{"n":"Vulture","cr":"0","xp":10,"hp":5,"ac":10,"dex":0,"t":"Medium beast"},{"n":"Warhorse","cr":"1/2","xp":100,"hp":19,"ac":11,"dex":1,"t":"Large beast"},{"n":"Warhorse Skeleton","cr":"1/2","xp":100,"hp":22,"ac":13,"dex":1,"t":"Large undead"},{"n":"Water Elemental","cr":"5","xp":1800,"hp":114,"ac":14,"dex":2,"t":"Large elemental"},{"n":"Weasel","cr":"0","xp":10,"hp":1,"ac":13,"dex":3,"t":"Tiny beast"},{"n":"Werebear, Bear Form","cr":"5","xp":1800,"hp":135,"ac":11,"dex":0,"t":"Medium humanoid"},{"n":"Werebear, Human Form","cr":"5","xp":1800,"hp":135,"ac":10,"dex":0,"t":"Medium humanoid"},{"n":"Werebear, Hybrid Form","cr":"5","xp":1800,"hp":135,"ac":11,"dex":0,"t":"Medium humanoid"},{"n":"Wereboar, Boar Form","cr":"4","xp":1100,"hp":78,"ac":11,"dex":0,"t":"Medium humanoid"},{"n":"Wereboar, Human Form","cr":"4","xp":1100,"hp":78,"ac":10,"dex":0,"t":"Medium humanoid"},{"n":"Wereboar, Hybrid Form","cr":"4","xp":1100,"hp":78,"ac":11,"dex":0,"t":"Medium humanoid"},{"n":"Wererat, Human Form","cr":"2","xp":450,"hp":33,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Wererat, Hybrid Form","cr":"2","xp":450,"hp":33,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Wererat, Rat Form","cr":"2","xp":450,"hp":33,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Weretiger, Human Form","cr":"4","xp":1100,"hp":120,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Weretiger, Hybrid Form","cr":"4","xp":1100,"hp":120,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Weretiger, Tiger Form","cr":"4","xp":1100,"hp":120,"ac":12,"dex":2,"t":"Medium humanoid"},{"n":"Werewolf, Human Form","cr":"3","xp":700,"hp":58,"ac":11,"dex":1,"t":"Medium humanoid"},{"n":"Werewolf, Hybrid Form","cr":"3","xp":700,"hp":58,"ac":12,"dex":1,"t":"Medium humanoid"},{"n":"Werewolf, Wolf Form","cr":"3","xp":700,"hp":58,"ac":12,"dex":1,"t":"Medium humanoid"},{"n":"White Dragon Wyrmling","cr":"2","xp":450,"hp":32,"ac":16,"dex":0,"t":"Medium dragon"},{"n":"Wight","cr":"3","xp":700,"hp":45,"ac":14,"dex":2,"t":"Medium undead"},{"n":"Will-o'-Wisp","cr":"2","xp":450,"hp":22,"ac":19,"dex":9,"t":"Tiny undead"},{"n":"Winter Wolf","cr":"3","xp":700,"hp":75,"ac":13,"dex":1,"t":"Large monstrosity"},{"n":"Wolf","cr":"1/4","xp":50,"hp":11,"ac":13,"dex":2,"t":"Medium beast"},{"n":"Worg","cr":"1/2","xp":100,"hp":26,"ac":13,"dex":1,"t":"Large monstrosity"},{"n":"Wraith","cr":"5","xp":1800,"hp":67,"ac":13,"dex":3,"t":"Medium undead"},{"n":"Wyvern","cr":"6","xp":2300,"hp":110,"ac":13,"dex":0,"t":"Large dragon"},{"n":"Xorn","cr":"5","xp":1800,"hp":73,"ac":19,"dex":0,"t":"Medium elemental"},{"n":"Young Black Dragon","cr":"7","xp":2900,"hp":127,"ac":18,"dex":2,"t":"Large dragon"},{"n":"Young Blue Dragon","cr":"9","xp":5000,"hp":152,"ac":18,"dex":0,"t":"Large dragon"},{"n":"Young Brass Dragon","cr":"6","xp":2300,"hp":110,"ac":17,"dex":0,"t":"Large dragon"},{"n":"Young Bronze Dragon","cr":"8","xp":3900,"hp":142,"ac":18,"dex":0,"t":"Large dragon"},{"n":"Young Copper Dragon","cr":"7","xp":2900,"hp":119,"ac":17,"dex":1,"t":"Large dragon"},{"n":"Young Gold Dragon","cr":"10","xp":5900,"hp":178,"ac":18,"dex":2,"t":"Large dragon"},{"n":"Young Green Dragon","cr":"8","xp":3900,"hp":136,"ac":18,"dex":1,"t":"Large dragon"},{"n":"Young Red Dragon","cr":"10","xp":5900,"hp":178,"ac":18,"dex":0,"t":"Large dragon"},{"n":"Young Silver Dragon","cr":"9","xp":5000,"hp":168,"ac":18,"dex":0,"t":"Large dragon"},{"n":"Young White Dragon","cr":"6","xp":2300,"hp":133,"ac":17,"dex":0,"t":"Large dragon"},{"n":"Zombie","cr":"1/4","xp":50,"hp":22,"ac":8,"dex":-2,"t":"Medium undead"}];</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n+1};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let LANG=LS.get('dm-lang','en')==='pt'?'pt':'en';
+const L=(en,pt)=>LANG==='pt'?pt:en;
+
+/* ---------- text formatting (stored text is never trusted as markup) ---------- */
+const inline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+function md(src){if(!src)return'';return String(src).split(/\n\s*\n/).map(b=>{const L=b.split('\n').filter(l=>l.trim());if(!L.length)return'';
+  if(L.every(l=>/^\s*[-•] /.test(l)))return'<ul>'+L.map(l=>'<li>'+inline(l.replace(/^\s*[-•] /,''))+'</li>').join('')+'</ul>';
+  if(L.every(l=>/^\s*\d+\. /.test(l)))return'<ol>'+L.map(l=>'<li>'+inline(l.replace(/^\s*\d+\. /,''))+'</li>').join('')+'</ol>';
+  if(L.every(l=>/^\s*\|/.test(l))){const R=L.map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));return'<div class="scroll"><table class="plan"><thead><tr>'+R[0].map(c=>'<th>'+inline(c)+'</th>').join('')+'</tr></thead><tbody>'+R.slice(1).map(r=>'<tr>'+r.map(c=>'<td>'+inline(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+  return'<p>'+L.map(inline).join('<br>')+'</p>'}).join('')}
+
+/* ---------- pictures: the DM's own uploads, listed in campaign/art {items:{key:{url,kind,cap,alt,credit}}} ---------- */
+const safeUrl=u=>{u=String(u||'');return/^\/_blob\/[A-Za-z0-9._-]{1,200}$/.test(u)||/^https:\/\/[^\s"'<>()\\]{1,2000}$/.test(u)?u:null};
+const ART=()=>camp.art?.items||{};
+function IMG(k){const a=pkey(k)&&ART()[k];const src=a&&safeUrl(a.url);return src?{src,cap:String(a.cap||''),alt:String(a.alt||a.cap||k)}:null}
+const thumbs=keys=>{keys=(keys||[]).filter(k=>IMG(k));return keys.length?`<div class="thumbs">${keys.map(k=>{const m=IMG(k);return`<button class="thumb" data-img="${esc(k)}" aria-label="Open ${esc(m.alt)}"><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy"><span>${esc(m.cap)}</span></button>`}).join('')}</div>`:''};
+const SRCL={book:['Book','Livro'],wiki:['Wiki','Wiki'],created:['Created','Criado']};
+const srcPill=n=>{const k=n?.src;if(!SRCL[k])return'';return` <span class="srcpill ${k}" title="${esc(n.srcNote||'')}">${L(...SRCL[k])}</span>`};
+const linksHTML=n=>{const ls=(n?.links||[]).filter(l=>l&&l.to);if(!ls.length)return'';return`<details class="lk"><summary>${L('Links','Ligações')} (${ls.length})</summary><ul>${ls.map(l=>`<li><b>${esc(l.to)}</b>${l.pc?`<span class="pcmark">${L('player','jogador')}</span>`:''}: ${esc(l.how||'')}</li>`).join('')}</ul></details>`};
+const castOf=n=>{const cs=camp.cast?.npcs||[];return cs.find(c=>c.name===n.name)||(n.img?cs.find(c=>c.img===n.img):null)};
+const artCap=k=>{const c=pkey(k)&&ART()[k]?.credit;return c?` (${String(c)})`:''};
+const pkey=k=>/^[a-z0-9-]{1,40}$/.test(k||'')?k:null;
+const portrait=(k,name,cls='pt')=>{const m=IMG(k);return m?`<button class="${cls}" data-img="p:${esc(k)}" data-cap="${esc(name)}" aria-label="Open portrait of ${esc(name)}"><img src="${esc(m.src)}" alt="Portrait of ${esc(name)}" loading="lazy"></button>`:''};
+const RULES=[
+['Setting a DC','Easy 10 · Medium 13–15 · Hard 20. Unsure? Use 13. Only roll when failure would be interesting.'],
+['Advantage','Roll two d20s and take the higher (disadvantage: the lower). Grant it for clever plans, help, high ground.'],
+['A turn','Move up to its speed + one action (attack, spell, Dash, Dodge, Help, Hide, Disengage) + a bonus action only if a feature gives one + one reaction per round.'],
+['Attacks','d20 + attack bonus vs. AC; equal or higher hits. A natural 20 crits: roll the damage dice twice.'],
+['0 HP','Unconscious. On their turn they roll a d20 death save: 10+ succeeds, 3 successes = stable, 3 failures = dead. Nat 20: up with 1 HP. Any healing wakes them.'],
+['Grappled','Speed 0. To escape: an action to beat the escape DC with Athletics or Acrobatics.'],
+['Prone','Standing up costs half your movement. Melee attacks against it have advantage, ranged attacks disadvantage.'],
+['Short rest','1 hour: spend Hit Dice to heal. Long rest: 8 hours, back to full HP and spell slots.'],
+['Inspiration','The DM gives it for good roleplaying (each table decides what counts). The player spends it for advantage on one roll.'],
+['When unsure','Make a fair call, keep the game moving, look it up afterward.']];
+const STATUS={ready:'Ready to run',draft:'Draft',played:'Played'};
+
+/* ---------- state + storage ---------- */
+let db=null,MON=[],sessions={},order=[],sid=LS.get('dm-sid',null),camp={},combat={round:1,turn:0,list:[]},nd={text:'',scenes:{}},notesUnsub=null,runDirty=false,partyLv={levels:[1,1,1,1,1,1,1]},enc=LS.get('dm-enc',[]),done=LS.get('dm-done2',{});
+const W={};
+async function save(path,val){
+  if(!db)return;W[path]=W[path]||{busy:false,dirty:null};const w=W[path];w.dirty=val;if(w.busy)return;w.busy=true;
+  while(w.dirty){const v=w.dirty;w.dirty=null;
+    try{await db.doc(path).set(v);if(path.startsWith('notes/')&&!w.dirty){if($('#savedmsg').textContent==='Saving…')$('#savedmsg').textContent='Saved';document.querySelectorAll('[data-snm]').forEach(x=>{if(x.textContent==='Saving…')x.textContent='Saved'})}}
+    catch(e){$('#sync').textContent=e?.code==='quota_exceeded'?'Storage is full: changes are not being saved.':'Could not save just now; it will retry with your next change.'}}
+  w.busy=false}
+const S=()=>sessions[sid];
+const members=()=>(camp.party?.members||[]);
+
+/* ---------- language: EN / PT-BR ---------- */
+let sessionsRaw={},campRaw={},TX={},txUnsub=null;
+const UI=window.UI_PT||{};
+const SKIPSEL='textarea,#chat .msg,#qaout,.nbody,script,style';
+const SKIPATTR='#chat .msg,#qaout,.nbody';
+const ORIG=new WeakMap();
+function trText(n){const v=n.nodeValue;const k=v.trim();if(!k)return;
+  if(LANG==='pt'){const r=UI[k];if(r!=null&&r!==k){if(!ORIG.has(n))ORIG.set(n,v);n.nodeValue=v.replace(k,r)}}
+  else if(ORIG.has(n)){n.nodeValue=ORIG.get(n);ORIG.delete(n)}}
+const TATTR=['placeholder','aria-label','title','alt'];
+function trAttrs(el){if(!el.getAttribute)return;const o=el.__o||(el.__o={});for(const a of TATTR){if(!el.hasAttribute(a))continue;const v=el.getAttribute(a);
+  if(LANG==='pt'){if(o[a]==null){const r=UI[v.trim()];if(r!=null&&r!==v){o[a]=v;el.setAttribute(a,r)}}}else if(o[a]!=null){el.setAttribute(a,o[a]);delete o[a]}}}
+function trTree(root){if(!root)return;if(root.nodeType===3){if(!root.parentElement?.closest(SKIPSEL))trText(root);return}if(root.nodeType!==1||root.closest(SKIPATTR))return;
+  trAttrs(root);root.querySelectorAll('*').forEach(el=>{if(!el.closest(SKIPATTR))trAttrs(el)});if(root.closest(SKIPSEL))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIPSEL)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(trText)}
+new MutationObserver(ms=>{if(LANG!=='pt')return;for(const m of ms){if(m.type==='characterData'){if(!m.target.parentElement?.closest(SKIPSEL))trText(m.target)}else if(m.type==='attributes'){if(!m.target.closest(SKIPATTR))trAttrs(m.target)}else m.addedNodes.forEach(trTree)}})
+  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TATTR});
+/* content: translated once by Claude, then saved under i18n/<collection>-<id>-pt */
+const PROTECT=new Set(['id','after','img','m','kind','ci','monster','n','status','pos','c','hp','side','updated','date','created','at','session','stage','current','thread','level','levels','src','max','ac','mod','cr','xp','dex','lang','hash','music']);
+const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36)+'.'+t.length};
+function collect(o,key,out){if(Array.isArray(o))return o.map(v=>collect(v,key,out));if(o&&typeof o==='object'){const r={};for(const[k,v]of Object.entries(o))r[k]=collect(v,k,out);return r}
+  if(typeof o==='string'&&!PROTECT.has(key)&&/[A-Za-z]/.test(o)){out.push(o);return{__t:out.length-1}}return o}
+function fill(o,arr){if(Array.isArray(o))return o.map(v=>fill(v,arr));if(o&&typeof o==='object'){const ks=Object.keys(o);if(ks.length===1&&ks[0]==='__t')return arr[o.__t];const r={};for(const[k,v]of Object.entries(o))r[k]=fill(v,arr);return r}return o}
+const TQ=[];let txBusy=false,txDone=0,txCur=null;
+function trDoc(coll,id,doc){if(LANG!=='pt'||!doc)return doc;const key=`${coll}-${id}-pt`;const h=hsh(JSON.stringify(doc));const c=TX[key];
+  if(c&&c.hash===h&&c.data){const d=c.data;if(coll==='campaign'&&id==='glossary'&&Array.isArray(d.entries)&&Array.isArray(doc.entries))d.entries.forEach((e,i)=>{const o=doc.entries[i];if(o&&Array.isArray(o.aliases))e.aliases=[...new Set([...(o.aliases||[]),...(e.aliases||[])])]});return d}
+  if(txCur!==key&&!TQ.some(j=>j.key===key)){const prio=coll==='sessions'&&id===sid?0:coll==='campaign'?1:2;TQ.push({key,coll,id,doc,h,prio});TQ.sort((a,b)=>a.prio-b.prio);setTimeout(runTQ,0)}return doc}
+function applyLang(fromData){const keep=camp.party;sessions={};for(const[k,v]of Object.entries(sessionsRaw))sessions[k]=trDoc('sessions',k,v);
+  camp={};for(const[k,v]of Object.entries(campRaw))camp[k]=k==='party'||k==='music'||k==='art'?v:trDoc('campaign',k,v);if(keep&&!campRaw.party)camp.party=keep;
+  const pk=k=>sessions[k].kind==='pocket'?1:0;order=Object.keys(sessions).sort((a,b)=>pk(a)-pk(b)||(+sessions[a].n||0)-(+sessions[b].n||0)||String(sessions[a].title).localeCompare(String(sessions[b].title)));
+  renderMusic();
+  if(!fromData){renderSession();renderCampaign();renderReveals();renderEncParty();renderNotesTab();if(camp.overview?.name)$('#campname').textContent=camp.overview.name}}
+function paintTr(){const b=$('#trbar');const left=TQ.length+(txBusy?1:0);if(LANG!=='pt'||!left){b.hidden=true;return}
+  b.hidden=false;b.textContent=!sample?'Traduzir o conteúdo da campanha funciona quando esta página está aberta no claude.ai.':`Traduzindo sua campanha para o português (só desta vez)… faltam ${left} parte${left>1?'s':''}. O que ainda não foi traduzido aparece em inglês.`}
+async function trStrings(arr){const out=arr.slice();const chunks=[];let cur=[],len=0;arr.forEach((t,i)=>{if(len+t.length>4500&&cur.length){chunks.push(cur);cur=[];len=0}cur.push(i);len+=t.length});if(cur.length)chunks.push(cur);
+  let next=0;const worker=async()=>{while(next<chunks.length){const idx=chunks[next++];const src=idx.map(i=>arr[i]);
+    const prompt=`Translate each string in this JSON array from English to Brazilian Portuguese. They are texts from a private D&D 5e (2014 rules) campaign screen used by a Brazilian Dungeon Master. Rules: return ONLY a JSON array with exactly ${src.length} strings, in the same order. Keep markdown markers (**, *, "- ", "1. ", |) and line breaks exactly. Keep names of people, places, factions, gods, monsters and books as they are. Use the official Brazilian D&D 5e terms: CD (DC), CA (AC), PV (HP), ND (CR), PO/PP/PC (gp/sp/cp), vantagem, desvantagem, teste de resistência, Força/Destreza/Constituição/Inteligência/Sabedoria/Carisma, Atletismo, Acrobacia, Furtividade, Percepção, Intuição, Investigação, Natureza, Sobrevivência, Persuasão, Enganação, Intimidação, Adestrar Animais, iniciativa, Inspiração, Mestre (DM), ação bônus, reação, descanso curto/longo. Keep dice notation (2d6+3) and numbers. Read-aloud text should sound natural when spoken aloud.\n\n${JSON.stringify(src)}`;
+    try{const r=await sample.json(prompt,{modelTier:'default'});if(Array.isArray(r)&&r.length===src.length)idx.forEach((i,k)=>{if(typeof r[k]==='string'&&r[k].trim())out[i]=r[k]})}catch(e){if(e?.code==='not_granted')throw e}}};
+  await Promise.all([worker(),worker(),worker()]);return out}
+async function runTQ(){if(txBusy||!TQ.length||LANG!=='pt'){paintTr();return}if(!sample||!db){paintTr();return}
+  txBusy=true;const job=TQ.shift();txCur=job.key;paintTr();
+  try{const strs=[];const skel=collect(job.doc,'',strs);const tr=await trStrings(strs);const data=fill(skel,tr);
+    TX[job.key]={hash:job.h,data};await db.doc('i18n/'+job.key).set({hash:job.h,data,lang:'pt-BR',at:new Date().toISOString()}).catch(()=>{});
+    applyLang(false)}
+  catch(e){if(e?.code==='not_granted'){TQ.length=0;$('#trbar').hidden=false;$('#trbar').textContent='A tradução precisa que Perguntar ao Claude esteja permitido nesta página.'}}
+  finally{txBusy=false;txCur=null;paintTr();if(TQ.length)setTimeout(runTQ,50)}}
+function subscribeTX(){if(txUnsub||!db)return;txUnsub=db.collection('i18n').onSnapshot(qs=>{const n={};qs.docs.forEach(x=>{if(x.exists)n[x.id]=x.data()});TX=n;if(LANG==='pt'){TQ.length=0;applyLang(false);paintTr()}},()=>{})}
+function setLang(l){if(MON.length)$('#msearch').placeholder=(l==='pt'?`Buscar entre ${MON.length} monstros, ex.: goblin, lobo, owlbear`:`Search ${MON.length} monsters, e.g. goblin, wolf, owlbear`);LANG=l==='pt'?'pt':'en';LS.set('dm-lang',LANG);document.documentElement.lang=LANG==='pt'?'pt-BR':'en';
+  document.querySelectorAll('#langsw button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.lang===LANG)));
+  if(LANG==='pt')subscribeTX();TQ.length=0;applyLang(false);renderCombat();renderEnc();paintQuick();trTree(document.body);paintTr()}
+$('#langsw').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)setLang(b.dataset.lang)});
+
+/* ---------- session picker ---------- */
+function pickDefault(){if(sid&&sessions[sid])return;const main=order.filter(k=>sessions[k].kind!=='pocket');sid=main.find(k=>sessions[k].status!=='played')||main[main.length-1]||order[0]||null}
+function sessOpt(k){const s=sessions[k];const pre=s.kind==='pocket'?'':`${L('Session','Sessão')} ${esc(s.n)}: `;return`<option value="${esc(k)}"${k===sid?' selected':''}>${pre}${esc(s.title)}${s.status&&s.status!=='ready'?' ('+(s.status==='draft'?L('draft','rascunho'):s.status==='played'?L('played','jogada'):esc(s.status))+')':''}</option>`}
+function renderPicker(){
+  const main=order.filter(k=>sessions[k].kind!=='pocket'),pock=order.filter(k=>sessions[k].kind==='pocket');
+  $('#sesspick').innerHTML=order.length?main.map(sessOpt).join('')+(pock.length?`<optgroup label="${L('Pocket quests (use any night)','Missões de bolso (qualquer noite)')}">${pock.map(sessOpt).join('')}</optgroup>`:''):`<option>${L('No sessions yet','Nenhuma sessão ainda')}</option>`;
+  const s=S();$('#sessbadge').textContent=s?(STATUS[s.status]||s.status||''):'';$('#sessbadge').className='badge st-'+(s?.status||'');}
+$('#sesspick').addEventListener('change',e=>{sid=e.target.value;LS.set('dm-sid',sid);renderSession();subscribeNotes();window.scrollTo(0,0)});
+
+/* ---------- lore: the DM's own sources (collection 'canon', docs {title, source, pages, text} with "[p. N]" marks), searchable by Claude ---------- */
+let CANON=null,canonP=null,toolsOK=null;
+const OV=()=>camp.overview||{};
+/* optional in-game calendar from the overview: calendar {months:[[name,days],...]} lets dates like "10 Harvestmoon 1203" be ordered */
+function gameDay(str){const C=OV().calendar?.months;if(!Array.isArray(C)||!C.length)return null;const yl=C.reduce((a,x)=>a+(+x[1]||0),0);const m=String(str||'').match(/(\d{1,2})\s+([A-Za-zÀ-ÿ'’ -]+?)\s+(-?\d{1,5})/);if(!m)return null;const k=m[2].toLowerCase().replace(/['’]/g,'').trim();let a=0;for(const [n,l] of C){if(String(n).toLowerCase().replace(/['’]/g,'')===k)return +m[3]*yl+a+ +m[1];a+=+l||0}return null}
+function gameDate(){const ids=order.length?order:Object.keys(sessions);const i=ids.indexOf(sid);for(let j=i;j>=0;j--){const d=(sessionsRaw[ids[j]]||sessions[ids[j]])?.date;if(d)return d}return OV().startDate||'not set'}
+function settingLine(){const o=OV();return[o.rules||'D&D 5e (2014 rules)',o.setting?'setting: '+o.setting:'',o.home?'based in '+o.home:''].filter(Boolean).join(', ')}
+function srcOrder(){const s=(OV().sources||[]).map(x=>typeof x==='string'?x:x?.name).filter(Boolean);return s.length?s.join(' > '):''}
+const STOP=new Set('the and with that this from have they their there what when where which while will your into about would could should them then than were been being also only just more most some such each other over under after before because these those very like much many make made does doing done here want wants players player party scene scenes going goes head heading before shop store visit visits'.split(' '));
+async function canonLoad(){if(CANON)return CANON;if(!db)return[];if(!canonP)canonP=db.collection('canon').get().then(qs=>{const out=[];
+  qs.docs.forEach(d=>{if(!d.exists)return;const v=d.data();const src=String(v.source||v.title||'');let page=(String(v.pages||'').match(/\d+/)||[''])[0];
+    String(v.text||'').split(/\n\s*\n/).forEach(par=>{const m=par.match(/\[p\. (\d+)\]/g);const t=par.replace(/\[p\. \d+\]\s*/g,'').trim();if(t.length>30)out.push({sec:v.title,src,page,t,lc:t.toLowerCase(),tl:String(v.title||'').toLowerCase()});if(m)page=m[m.length-1].match(/\d+/)[0]})});
+  CANON=out;return out}).catch(()=>{canonP=null;return[]});return canonP}
+const STOP3=new Set('how who why did can the and are was but for not has had its you her him his she may way day one two out new old all any get got see say let use now yes off too our dms'.split(' '));
+function canonTokens(q){const raw=String(q).replace(/[’']s\b/g,'').match(/[A-Za-zÀ-ÿ'’-]{3,}/g)||[];const seen=new Set();return raw.map(w=>({w:w.toLowerCase().replace(/’/g,"'"),cap:/^[A-Z]/.test(w)})).filter(x=>(x.w.length>3||x.cap&&!STOP3.has(x.w))&&!STOP.has(x.w)&&!seen.has(x.w)&&seen.add(x.w)).map(x=>x.w.length>3?x:{...x,re:new RegExp('(^|[^a-zà-ÿ])'+x.w+'($|[^a-zà-ÿ])')})}
+const hasTok=(t,str)=>t.re?t.re.test(str):str.includes(t.w)||str.includes(t.w.replace(/'/g,'’'));
+async function searchCanon(q,k=6,max=6500,q2=''){const P=await canonLoad();const sc=rankP(P,q,q2,k);
+  let out='',n=0;for(const x of sc){const chunk=`[${x.p.src&&x.p.src!==x.p.sec?x.p.src+': ':''}${x.p.sec}${x.p.page?', p. '+x.p.page:''}]\n${x.p.t}\n\n`;if(n+chunk.length>max)break;out+=chunk;n+=chunk.length}return out.trim()}
+function rankP(P,q,q2,k){const t1=canonTokens(q),seen=new Set(t1.map(t=>t.w));const t2=canonTokens(q2).filter(t=>!seen.has(t.w));if(!t1.length&&!t2.length||!P.length)return[];
+  const toks=[...t1.map(t=>({...t,wt:3})),...t2.map(t=>({...t,wt:1}))];const N=P.length;
+  toks.forEach(t=>{let df=0;for(const p of P)if(hasTok(t,p.lc))df++;t.df=df;t.idf=Math.log((N+1)/(df+1))});
+  const sc=P.map(p=>{let s=0,hits=0;for(const t of toks){if(!t.df)continue;if(hasTok(t,p.lc)){hits++;s+=t.idf*t.wt*(t.cap?1.5:1)}if(hasTok(t,p.tl))s+=.5*t.idf*t.wt}return{p,s:s*(hits>1?1.3:1)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k);return sc}
+/* the DM's own prep (sessions, cast, glossary, reveals, world, party): searched like the canon, labeled as our invention */
+let PREP=null;const PREP_SKIP=new Set(['id','img','imgs','portrait','music','banner','pos','credit','url','hash','status','kind','ci','monster','m','c','hp','side','at','updated','date','created','level','n','src','stats','fights','canon','pt','pending','from','live','ac','aliases']);
+const PREP_KEYS={truth:'the truth',belief:'what the players believe',moment:'the reveal moment',after:'after the reveal',note:'note',situation:'situation',ways:'ways in',connects:'connects to',ifNever:'if never used',backstory:'backstory',goal:'goal',wants:'wants',looks:'looks',role:'role',voice:'voice',before:'before the scene',tips:'tips',whatif:'what if',summary:'summary',short:'short',secret:'secret'};
+const PREP_DOCS={overview:'Campaign overview',glossary:'Hover bubbles',cast:'Cast',reveals:'Reveals tab (DM secrets)',nodes:'World tab',threads:'Threats',party:'Party',houserules:'House rules'};
+function prepWalk(v,lab,out){if(typeof v==='string'){String(v).split(/\n\s*\n/).forEach(par=>{const t=par.trim();if(t.length>=8)out.push({sec:lab,t,lc:(lab+' '+t).toLowerCase(),tl:lab.toLowerCase()})});return}
+  if(Array.isArray(v)){v.forEach(x=>prepWalk(x,lab,out));return}if(!v||typeof v!=='object')return;
+  const nm=[v.title,v.name,v.label].find(x=>typeof x==='string'&&x.trim());const l2=nm?(lab?lab+' › ':'')+nm:lab;
+  for(const[k,x]of Object.entries(v)){if(PREP_SKIP.has(k)||k==='title'||k==='name'||k==='label')continue;prepWalk(x,PREP_KEYS[k]?l2+' ('+PREP_KEYS[k]+')':l2,out)}}
+function prepLoad(){if(PREP)return PREP;const out=[];
+  for(const[k,v]of Object.entries(sessionsRaw||{})){if(!v)continue;const lab=`Session ${v.n??k} "${v.title||k}"`;['summary','sections','npcs','world'].forEach(f=>prepWalk(v[f],f==='summary'?lab+' (summary)':lab,out))}
+  for(const[k,v]of Object.entries(campRaw||{})){if(!v||k==='music'||k==='art'||/^i18n/.test(k))continue;prepWalk(v,PREP_DOCS[k]||k,out)}
+  PREP=out;return out}
+function searchPrep(q,k=5,max=3500,q2=''){const sc=rankP(prepLoad(),q,q2,k);let out='',n=0;for(const x of sc){const chunk=`[Campaign prep: ${x.p.sec}]\n${x.p.t}\n\n`;if(n+chunk.length>max)break;out+=chunk;n+=chunk.length}return out.trim()}
+const PREP_TOOL={name:'search_prep',description:"Search the DM's own campaign prep for this campaign: every session's scenes and secrets, the cast of NPCs, the hover-bubble entries, the Reveals tab (planned twists and clues), the World tab (adventure hooks and later arcs), the threats and the party's backstories. Most of this campaign's people, places and secrets are invented and exist only here, not in the lore sources. Use it for any name or event that the canon search does not find.",inputSchema:{type:'object',properties:{query:{type:'string',description:'Names or key words to look up, e.g. "the miller\'s daughter" or "stolen letter"'}},required:['query']},execute:async({query})=>searchPrep(query,6,5000)||'Nothing in the campaign prep matches that.'};
+const CANON_TOOL={name:'search_canon',description:"Search the DM's lore sources for this campaign: the setting books, notes and documents the DM added (for example a published setting book they own, a wiki export or their own world notes). Returns the most relevant passages with their source. Use it before writing about any named person, place, shop, faction, god, item or creature, and for lore or setting questions.",inputSchema:{type:'object',properties:{query:{type:'string',description:'Names or key words to look up, e.g. "harbor district smugglers" or "the old king"'}},required:['query']},execute:async({query})=>(await searchCanon(query,6,5000))||'No passage found in the lore sources for that.'};
+async function canTools(){if(toolsOK!==null)return toolsOK;try{toolsOK=!!(await sample?.limits?.())?.tools}catch(e){toolsOK=false}return toolsOK}
+function canonRule(){const o=srcOrder(),n=OV().loreNote;return"LORE RULE (most important after the timeline): passages from the DM's lore sources (each marked with its source) are canon for this campaign."+(o?" If two sources disagree, follow the one that comes first in this order: "+o+", and tell the DM about the difference.":" If two sources disagree, tell the DM about the difference.")+" TIME: the game moves forward in time; events in the sources dated after today's in-game date have not happened yet and must not be treated as known or past. Follow the sources exactly: names, pronouns, ancestry, appearance, roles, relationships, and what a place or shop is and sells. Never contradict them. Before you write about any named person, place, shop, faction, god, item or creature, check it against the passages and, if you have the search_canon tool, search for it. Only invent what the sources do not cover; when you invent a character, add \"(new)\" to their role. If a source names a person but gives few details, keep to what it gives instead of inventing defining traits."+(n?" The DM's note on the sources: "+String(n).slice(0,600):"")}
+
+/* ---------- glossary bubbles ---------- */
+const KIND={npc:'Character',place:'Place',faction:'Group',creature:'Creature',item:'Item',term:'Term'};
+let GL=[],GLcs=null,GLci=null,GLmap={};
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function buildGlossary(){const s=S(),list=[],seen=new Set();
+  const push=e=>{const k=e.title.toLowerCase();if(seen.has(k))return;seen.add(k);list.push(e)};
+  (camp.glossary?.entries||[]).forEach(e=>e&&e.title&&push(e));
+  (s?.npcs||[]).forEach(n=>{if(n.name&&!n.name.includes('/'))push({kind:'npc',title:n.name,aliases:[n.name],looks:n.looks,img:n.img,text:`**${n.role}.**\n\n**Voice:** ${n.voice}\n\n**Wants:** ${n.wants}`})});
+  (s?.stats||[]).forEach(x=>{const par=/\(([^)]+)\)\s*$/.exec(x.name||'');const al=par?par[1]:(x.name||'');if(!al||al.includes('/'))return;push({kind:'creature',title:x.name,aliases:[al],ci:true,looks:x.looks,img:x.img,text:`*${x.meta}*\n\n${x.body}`})});
+  push({kind:'term',title:L('Critical hit','Acerto crítico'),aliases:['critical hit','critical hits','crit','crits','acerto crítico','acertos críticos'],ci:true,text:critRuleLine(false)});
+  (live.sections||[]).forEach(x=>(x.npcs||[]).forEach(n=>{if(n.name)push({kind:'npc',title:n.name,aliases:[n.name],looks:n.looks,text:`**${n.role}.**\n\n**Voice:** ${n.voice}\n\n**Wants:** ${n.wants}`})}));
+  (s?.fights||[]).forEach(f=>(f.monsters||[]).forEach(m=>{if(m.m)push({kind:'creature',title:m.m,aliases:[m.m],ci:true,monster:m.m,text:''})}));
+  GL=list;GLmap={};const cs=[],ci=[];
+  list.forEach((e,i)=>(e.aliases||[e.title]).forEach(a=>{a=String(a).trim();if(a.length<3)return;const k=e.ci?'i:'+a.toLowerCase():'c:'+a;if(k in GLmap)return;GLmap[k]=i;(e.ci?ci:cs).push(a)}));
+  const mk=(arr,flags,pl)=>arr.length?new RegExp(`(?<![\\w])(${arr.sort((a,b)=>b.length-a.length).map(reEsc).join('|')})${pl?'(?:s|es)?':''}(?![\\w])`,flags):null;
+  GLcs=mk(cs,'g',false);GLci=mk(ci,'gi',true)}
+function glFind(txt){const out=[];
+  for(const [re,ci] of [[GLcs,false],[GLci,true]]){if(!re)continue;re.lastIndex=0;let m;while((m=re.exec(txt))){const a=m[1];const k=ci?'i:'+a.toLowerCase():'c:'+a;if(k in GLmap)out.push({i:m.index,len:m[0].length,e:GLmap[k]});if(re.lastIndex===m.index)re.lastIndex++}}
+  out.sort((a,b)=>a.i-b.i||b.len-a.len);const keep=[];let end=-1;out.forEach(x=>{if(x.i>=end){keep.push(x);end=x.i+x.len}});return keep}
+function linkify(root){if(!root||(!GLcs&&!GLci))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,label,h2,h3,h4,.gl,.lbl,.badge,.meta,.pform,summary,dt,#partybox,textarea,.snote')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  const seenBy=new WeakMap();
+  nodes.forEach(n=>{const t=n.nodeValue;const blk=n.parentElement.closest('p,li,blockquote,td,th,div')||root;const seen=seenBy.get(blk)||new Set();seenBy.set(blk,seen);
+    const ms=glFind(t).filter(x=>{if(seen.has(x.e))return false;seen.add(x.e);return true});if(!ms.length)return;const f=document.createDocumentFragment();let p=0;
+    ms.forEach(x=>{if(x.i>p)f.append(t.slice(p,x.i));const sp=document.createElement('span');sp.className='gl';sp.tabIndex=0;sp.dataset.g=x.e;sp.textContent=t.slice(x.i,x.i+x.len);f.append(sp);p=x.i+x.len});
+    if(p<t.length)f.append(t.slice(p));n.replaceWith(f)})}
+const bub=$('#gbub');let bubFor=null,bubAt=0,bubT=null;
+function showBub(el){clearTimeout(bubT);const e=GL[+el.dataset.g];if(!e)return;
+  let stat='';if(e.monster){const m=MON.find(x=>x.n===e.monster);if(m)stat=`<div class="gstat">${L('CR','ND')} ${esc(m.cr)} · ${esc(m.xp)} XP · ${L('HP','PV')} ${esc(m.hp)} · ${L('AC','CA')} ${esc(m.ac)} · ${esc(m.t)}</div>`}
+  bub.innerHTML=`${portrait(e.img,e.title,'gpt')}<div class="gk">${esc(KIND[e.kind]||'Note')}</div><h4>${esc(e.title)}</h4>${e.canon?`<div class="gcanon">${esc(e.canon)}</div>`:''}${e.looks?`<p class="glooks"><b>Looks:</b> ${inline(e.looks)}</p>`:''}${md(e.text)}${stat}`;
+  bubFor?.classList.remove('on');bubFor=el;el.classList.add('on');bub.hidden=false;bubAt=Date.now();
+  const r=el.getBoundingClientRect(),bw=bub.offsetWidth,bh=bub.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let x=Math.min(Math.max(12,r.left),vw-bw-12),y=r.bottom+8;if(y+bh>vh-12&&r.top-bh-8>12)y=r.top-bh-8;if(y+bh>vh-12)y=Math.max(12,vh-bh-12);
+  bub.style.left=x+'px';bub.style.top=y+'px'}
+function hideBub(){clearTimeout(bubT);bub.hidden=true;bubFor?.classList.remove('on');bubFor=null}
+const later=()=>{clearTimeout(bubT);bubT=setTimeout(hideBub,220)};
+document.addEventListener('mouseover',e=>{const g=e.target.closest?.('.gl');if(g){clearTimeout(bubT);if(g!==bubFor)bubT=setTimeout(()=>showBub(g),120)}else if(e.target.closest?.('#gbub'))clearTimeout(bubT)});
+document.addEventListener('mouseout',e=>{if(e.target.closest?.('.gl')||e.target.closest?.('#gbub'))later()});
+document.addEventListener('click',e=>{const g=e.target.closest('.gl');if(g){if(bubFor===g&&Date.now()-bubAt>350)hideBub();else showBub(g);return}if(!e.target.closest('#gbub'))hideBub()});
+document.addEventListener('focusin',e=>{const g=e.target.closest?.('.gl');if(g)showBub(g)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bub.hidden)hideBub();const g=e.target.closest?.('.gl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showBub(g)}});
+addEventListener('scroll',()=>{if(!bub.hidden&&Date.now()-bubAt>300)hideBub()},{passive:true});
+
+/* ---------- run tab (prepared sections + scenes added live) ---------- */
+let live={sections:[],seen:{}},liveUnsub=null,pendingLive=[];
+function allSecs(){const s=S();if(!s)return[];const out=[],used=new Set();const ls=live.sections||[];
+  const add=x=>{out.push(x);used.add(x.id);ls.filter(y=>y.after===x.id&&!used.has(y.id)).forEach(add);pendingLive.filter(y=>y.after===x.id).forEach(y=>out.push(y))};
+  (s.sections||[]).forEach(add);ls.filter(y=>!used.has(y.id)).forEach(y=>{out.push(y);used.add(y.id)});return out}
+/* quick detours: prepared 'what if' scenes open at once; quick ones are written by Claude */
+const QD=[['shop','Shop','Loja','The players go shopping here for gear and supplies.'],['tavern','Tavern','Taverna','The players head to a nearby tavern or inn to rest, drink and hear rumors.'],['fight','Fight','Briga','A fight breaks out that is not in the plan: a brawl, an ambush or a hothead picking a quarrel.'],['rest','Rest','Descanso','The party stops here to take a rest.'],['split','Party splits','Se separam','The party splits up: some characters go one way, the rest another.']];
+function detourHTML(x,isLive){if(!x.n&&!isLive)return'';const id=esc(x.id);const wi=x.whatif||[];
+  return`<div class="detours">${wi.length?`<span class="lbl">${L('What if…','E se…')}<span class="muted dnote">${L('prepared, opens at once','preparado, abre na hora')}</span></span><div class="btns">${wi.map((w,i)=>`<button type="button" class="dchip prep" data-wi="${id}" data-wii="${i}">${esc(w.label)}</button>`).join('')}</div>`:''}<span class="lbl">${L('Quick detour','Desvio rápido')}<span class="muted dnote">${L('Claude writes it, about 30 s','o Claude escreve, cerca de 30 s')}</span></span><div class="btns">${QD.map(q=>`<button type="button" class="dchip" data-qd="${id}" data-qdk="${q[0]}">${L(q[1],q[2])}</button>`).join('')}</div></div>`}
+function insertWhatIf(k,i){const sec=allSecs().find(x=>x.id===k);const w=sec?.whatif?.[i];if(!w)return;const tag=k+':'+i;
+  const ex=(live.sections||[]).find(x=>x.wf===tag);if(ex){document.getElementById('sec-'+ex.id)?.scrollIntoView({behavior:'smooth',block:'start'});msg(k,L('That scene is already open below.','Essa cena já está aberta logo abaixo.'));return}
+  const sib=(live.sections||[]).filter(x=>x.after===k).length+pendingLive.filter(x=>x.after===k).length;const n=sec.n?sec.n+'abcdefgh'[Math.min(sib,7)]:'';
+  const x={id:'L'+uid(),after:k,live:true,n,wf:tag,from:w.label,created:new Date().toISOString(),title:w.title||w.label,where:w.where||'',time:w.time||'',read:w.read||[],body:w.body||'',tips:w.tips||[],npcs:w.npcs||[]};
+  live.sections=[...(live.sections||[]),x];const el=placeCard(x);el.scrollIntoView({behavior:'smooth',block:'start'});saveLive();paintQnTarget()}
+const MUS=()=>(camp.music?.moods||[]).filter(m=>m&&m.id&&/^https:\/\/open\.spotify\.com\//.test(m.url||''));
+const spApp=u=>{const m=String(u||'').match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]+)/);return m?`spotify:${m[1]}:${m[2]}`:u};
+const moodOf=id=>MUS().find(m=>m.id===id);const mLab=m=>L(m.label,m.pt||m.label);
+let musNow=LS.get('dm-music',null),fightMus='combat';
+function musLink(id,alt){const m=moodOf(id);if(!m)return'';return`<a class="mpill${alt?' alt':''}" href="${esc(spApp(m.url))}" target="_blank" rel="noopener noreferrer" data-mood="${esc(m.id)}" title="${esc(L('Open in the Spotify app','Abrir no app do Spotify'))}">${alt?L('then','depois')+' ':''}♪ ${esc(mLab(m))}</a>`}
+const musPills=x=>{const ids=(Array.isArray(x.music)?x.music:x.music?[x.music]:[]).filter(moodOf);return ids.length?`<span class="mpills">${ids.map((id,i)=>musLink(id,i>0)).join('')}</span>`:''};
+function renderMusic(){const ms=MUS(),box=$('#musicbox');if(!box)return;box.hidden=!ms.length;$('#mushd').textContent=L('Music','Música');const cur=moodOf(musNow);
+  $('#mnow').innerHTML=cur?`<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><div><div class="muted" style="font-size:12px">${L('Playing','Tocando')}</div><b>${esc(mLab(cur))}</b></div>`:`<span class="muted">${L('Tap a mood to open its playlist in Spotify.','Toque num clima para abrir a playlist no Spotify.')}</span>`;
+  $('#mgrid').innerHTML=ms.map(m=>`<a class="mbtn${m.id===musNow?' on':''}" href="${esc(spApp(m.url))}" target="_blank" rel="noopener noreferrer" data-mood="${esc(m.id)}" title="${esc(m.desc||'')}">${esc(mLab(m))}</a>`).join('');renderFM()}
+function renderFM(){const el=$('#fmusic');if(!el)return;const a=moodOf(fightMus)?fightMus:'combat',b=a==='boss'?'combat':'boss';const p=musLink(a),q=moodOf(b)?`<a class="mpill alt" href="${esc(spApp(moodOf(b).url))}" target="_blank" rel="noopener noreferrer" data-mood="${b}">♪ ${esc(mLab(moodOf(b)))}</a>`:'';
+  el.hidden=!p;el.innerHTML=p?`<span>♪ ${L('Fight music','Música de luta')}:</span>${p}${q?`<span class="muted">${L('or','ou')}</span>${q}`:''}`:''}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-mood]');if(!a)return;musNow=a.dataset.mood;LS.set('dm-music',musNow);renderMusic()});
+/* Put each read-aloud box right after the paragraph or list that cues it (an italic mention like *The spark*); unmatched boxes stay before the steps. */
+function placeReads(body,reads){const blocks=String(body||'').split(/\n\s*\n/).filter(b=>b.trim());const after=blocks.map(()=>[]);const top=[];
+  const norm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9À-ɏ' ]+/g,' ').replace(/\s+/g,' ').trim();
+  reads.forEach((r,i)=>{const lab=String(r.label||'');const k=norm((lab.includes('·')?lab.split('·').slice(1).join('·'):lab).replace(/\(.*$/,''));let hit=-1;
+    if(r.at){const a=String(r.at);hit=blocks.findIndex(b=>b.includes(a))}
+    if(hit<0&&k.length>=3)for(let bi=0;bi<blocks.length&&hit<0;bi++){for(const m of blocks[bi].matchAll(/(?<!\*)\*([^*\n]{3,80})\*(?!\*)/g)){const t=norm(m[1]);if(t.length>=3&&(k.startsWith(t)||t.startsWith(k))){hit=bi;break}}}
+    if(hit<0)top.push(i);else after[hit].push(i)});
+  return{blocks,after,top}}
+function secHTML(x){
+  if(x.pending)return`<article class="panel scene live pend" id="sec-${esc(x.id)}"><div class="btns" style="justify-content:space-between;align-items:center"><h3>↳ ${esc(x.title||'New scene')}</h3><span class="badge st-draft">Writing…</span></div><p class="muted" data-pmsg>${L('Claude is preparing this scene from your note','O Claude está preparando esta cena a partir da sua nota')}: “${esc(x.from)}”</p><div class="dots"><i></i><i></i><i></i></div></article>`;
+  const RS=(x.read||[]);const rbox=r=>`<span class="lbl" style="margin:14px 0 0">${esc(r.label||'Read aloud')}</span><blockquote>${esc(r.text)}</blockquote>`;
+  const pl=placeReads(x.body,RS);const reads=pl.top.map(i=>rbox(RS[i])).join('');
+  const bodyHTML=pl.blocks.map((b,bi)=>md(b)+pl.after[bi].map(i=>rbox(RS[i])).join('')).join('');
+  const key=sid+':'+x.id;const isLive=!!x.live;
+  const npcs=isLive&&x.npcs?.length?`<div class="lnpcs">${x.npcs.map(n=>`<div class="lnpc"><b>${esc(n.name)}</b> <span class="muted">· ${esc(n.role)}</span>${n.looks?`<div><b>Looks:</b> ${esc(n.looks)}</div>`:''}${n.voice?`<div><b>Voice:</b> ${esc(n.voice)}</div>`:''}${n.wants?`<div><b>Wants:</b> ${esc(n.wants)}</div>`:''}</div>`).join('')}</div>`:'';
+  return`<article class="panel scene${isLive?' live':''}${done[key]?' isdone':''}" id="sec-${esc(x.id)}"><div class="btns" style="justify-content:space-between;align-items:center"><div class="shd"><h3>${isLive?'↳ ':''}${x.n?esc(x.n)+' · ':''}${esc(x.title)}</h3>${musPills(x)}</div><div class="btns" style="align-items:center">${isLive?'<span class="badge st-live">Added live</span>':''}${x.n||isLive?`<label class="muted"><input type="checkbox" data-done="${esc(key)}"${done[key]?' checked':''}> Done</label>`:''}</div></div>${x.where||x.time?`<div class="meta">${esc([x.where,x.time].filter(Boolean).join(' · '))}</div>`:''}${isLive&&x.from?`<div class="meta">${x.wf?L('Prepared detour','Desvio preparado'):L('From your note','Da sua nota')}: “${esc(x.from)}”</div>`:''}<div class="prose">${md(x.before)}</div>${reads}<div class="prose">${bodyHTML}</div>${npcs}${thumbs(x.imgs)}${x.tips&&x.tips.length?`<div class="tip"><b>DM tips</b><ul>${x.tips.map(t=>`<li>${inline(t)}</li>`).join('')}</ul></div>`:''}<div class="snote"><label class="lbl" for="sn-${esc(x.id)}"><span>Your notes</span><span class="saved" data-snm="${esc(x.id)}"></span></label><textarea id="sn-${esc(x.id)}" data-sn="${esc(x.id)}" rows="2" placeholder="${x.n||isLive?'What happened here? Player choices, changes to the plan, names you made up…':'Anything to remember about this'}">${esc(nd.scenes?.[x.id]||'')}</textarea><div class="btns snb"><button type="button" data-mkscene="${esc(x.id)}">+ New scene from my note</button>${isLive?`<button type="button" data-rescene="${esc(x.id)}">Rewrite this scene</button><button type="button" class="warn" data-rmscene="${esc(x.id)}">Remove this scene</button>`:''}<span class="muted" data-lmsg="${esc(x.id)}"></span></div>${detourHTML(x,isLive)}</div></article>`}
+function worldHTML(s){const w=s.world;if(!w||(!w.note&&!(w.moves||[]).length))return'';const TH=camp.threads?.threads||[];
+  const mv=(w.moves||[]).map(m=>{const th=TH.find(t=>t.id===m.thread)||{};const st=th.stages||[];const lab=i=>st[i-1]?.label||String(i);const held=m.from===m.to;
+    const meter=st.length?`<div class="meter wm" aria-hidden="true">${st.map((x,i)=>`<span class="${i+1<m.to?'past':i+1===m.to?'now':''}">${esc(x.label)}</span>`).join('')}</div>`:'';
+    return`<div class="wmv"><div class="wmh"><b>${esc(m.thread)} · ${esc(th.name||'')}</b><span class="wmst ${held?'':'up'}">${held?`${L('holds at','permanece em')} ${esc(lab(m.to))}`:`${esc(lab(m.from))} → ${esc(lab(m.to))}`}</span></div>${meter}${m.offstage?`<p><b>${L('Offstage','Nos bastidores')}:</b> ${inline(m.offstage)}</p>`:''}${m.notice?`<p><b>${L('Players notice','Os jogadores percebem')}:</b> ${inline(m.notice)}</p>`:''}</div>`}).join('');
+  return`<details class="panel world" open><summary><span class="wt">${L('The world moved','O mundo se moveu')}</span>${w.provisional?`<span class="badge st-draft">${L('Provisional','Provisório')}</span>`:''}</summary>${w.note?`<p class="muted" style="margin:6px 0 0">${inline(w.note)}</p>`:''}${mv?`<div class="wmgrid">${mv}</div>`:''}</details>`}
+function renderRun(){
+  if(document.activeElement?.matches?.('#scenes textarea')){runDirty=true;return}runDirty=false;
+  const s=S();
+  if(!s){$('#sesssum').innerHTML='';$('#scenes').innerHTML=db?'<div class="panel"><p style="margin:0">No sessions are saved yet. Ask Claude to add your campaign\'s sessions to this screen.</p></div>':'<p class="muted">Loading your campaign…</p>';return}
+  const secs=allSecs();
+  $('#sesssum').innerHTML=`<div class="panel sum ${s.status==='draft'?'isdraft':''}"><div class="btns" style="align-items:center"><span class="badge st-${esc(s.status)}">${esc(STATUS[s.status]||s.status||'')}</span><span class="muted">${s.kind==='pocket'?L('Pocket quest','Missão de bolso'):L('Session','Sessão')+' '+esc(s.n)} · ${L('Level','Nível')} ${esc(s.level||'?')}${s.updated?' · '+L('updated','atualizada em')+' '+esc(s.updated):''}</span></div><h2>${esc(s.title)}</h2>${md(s.summary)}</div>${worldHTML(s)}`;
+  $('#scenes').innerHTML=`<nav class="toc" aria-label="Jump to">${secs.filter(x=>!x.pending).map(x=>`<button data-jump="${esc(x.id)}"${x.live?' class="tlive"':''}>${x.live?'↳ ':''}${x.n?esc(x.n)+' · ':''}${esc(x.title)}</button>`).join('')}</nav>`+secs.map(secHTML).join('');
+  hideBub();buildGlossary();linkify($('#sesssum'));linkify($('#scenes'));
+  document.querySelectorAll('#scenes [data-sn]').forEach(grow);paintQnTarget();
+}
+/* insert or refresh one card without disturbing the box you're typing in */
+function placeCard(x){const old=document.getElementById('sec-'+x.id);const tmp=document.createElement('div');tmp.innerHTML=secHTML(x);const el=tmp.firstElementChild;
+  if(old){old.replaceWith(el)}else{const list=allSecs();const i=list.findIndex(y=>y.id===x.id);let prev=null;for(let k=i-1;k>=0;k--){prev=document.getElementById('sec-'+list[k].id);if(prev)break}
+    if(prev)prev.after(el);else $('#scenes').append(el)}
+  buildGlossary();linkify(el);el.querySelectorAll('[data-sn]').forEach(grow);return el}
+function subscribeLive(){liveUnsub?.();liveUnsub=null;live={sections:[],seen:{}};pendingLive=[];if(!db||!sid)return;const mine=sid;
+  liveUnsub=db.doc('live/'+sid).onSnapshot(d=>{if(mine!==sid)return;const v=d.exists?d.data():{};const before=new Set((live.sections||[]).map(x=>x.id));
+    live={sections:(v.sections||[]).map(x=>({...x,live:true})),seen:{...(v.seen||{})}};
+    if(document.activeElement?.matches?.('#scenes textarea')){live.sections.forEach(x=>{if(!before.has(x.id)||!document.getElementById('sec-'+x.id))placeCard(x)});document.querySelectorAll('#scenes .scene.live:not(.pend)').forEach(el=>{const id=el.id.slice(4);if(!live.sections.some(x=>x.id===id))el.remove()});runDirty=true}
+    else renderRun()},()=>{});
+}
+function saveLive(){save('live/'+sid,{sections:(live.sections||[]).map(({live:_,...x})=>x),seen:live.seen,session:sid})}
+/* detection: when you pause typing in a notes box, check new lines for an unplanned detour */
+const lineKey=(k,t)=>k+':'+[...t].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7).toString(36);
+const detectT={};
+document.addEventListener('input',e=>{const k=e.target.dataset?.sn;if(!k||!sample)return;clearTimeout(detectT[k]);detectT[k]=setTimeout(()=>detect(k,false),2200)});
+function upcoming(k){const l=allSecs().filter(x=>!x.pending);const i=l.findIndex(x=>x.id===k);return l.slice(i+1).filter(x=>x.n||x.live).slice(0,4)}
+async function detect(k,force){const t=document.getElementById('sn-'+k);if(!t||!sample)return;
+  const lines=t.value.split('\n').map(x=>x.replace(/^[-•*]\s*/,'').trim()).filter(x=>x.length>=12);
+  const fresh=force?lines.slice(-1):lines.filter(x=>!live.seen[lineKey(k,x)]);if(!fresh.length){if(force)msg(k,'Write a note first, e.g. "Players head to the tavern."');return}
+  fresh.forEach(x=>live.seen[lineKey(k,x)]=1);if(!force)saveLive();
+  const sec=allSecs().find(x=>x.id===k);const note=fresh.join(' / ');
+  let r=null;
+  if(!force){try{r=await sample.json(`A Dungeon Master wrote this note at the table during a D&D session: "${note}"\nThe prepared scene they are in: "${sec?.title||k}". The next prepared scenes: ${upcoming(k).map(x=>'"'+x.title+'"').join(', ')||'none'}.\nDoes the note say the players are going to a new place, or starting something, that the prepared scenes do not cover and that the DM must run right now? Notes that only record what happened, a name, a reaction or a ruling are NOT detours. Going somewhere already in the next prepared scene is NOT a detour.\nReturn ONLY JSON: {"detour": true or false, "title": "short scene title naming the place or activity"}`,{modelTier:'quick'})}catch(e){if(e?.code==='not_granted'){msg(k,'Creating scenes needs Ask Claude to be allowed for this page.')}return}
+    if(!r||r.detour!==true)return}
+  makeScene(k,note,r?.title)}
+function msg(k,t){const m=document.querySelector(`[data-lmsg="${CSS.escape(k)}"]`);if(m){m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},6000)}}
+function gloss(note){const n=note.toLowerCase();return GL.filter(e=>(e.aliases||[e.title]).some(a=>String(a).length>3&&n.includes(String(a).toLowerCase()))).slice(0,4).map(e=>`${e.title} (${e.kind}): ${e.looks?'Looks: '+e.looks+' ':''}${String(e.text||'').replace(/\*\*/g,'').slice(0,500)}`).join('\n')}
+const plain=t=>String(t||'').replace(/\*\*|\*/g,'').replace(/\s+/g,' ').trim();
+const lab=x=>(x.live?'(added live) ':'')+(x.n?x.n+' · ':'')+x.title;
+function timeline(k){const list=allSecs().filter(x=>!x.pending&&(x.n||x.live));const ai=list.findIndex(x=>x.id===k);
+  const past=list.slice(0,ai+1),future=ai<0?[]:list.slice(ai+1);
+  const pastTxt=past.map(x=>{const notes=(nd.scenes?.[x.id]||'').trim();const body=plain([x.before,x.body].join(' '));return`- ${lab(x)}${x.where?' ('+plain(x.where)+')':''}: ${x.id===k?body.slice(0,1600):body.slice(0,260)}${notes?' | What actually happened (DM notes): '+notes.slice(0,600):''}`}).join('\n');
+  const futTxt=future.map(x=>`- ${lab(x)}${x.where?' ('+plain(x.where)+')':''}: ${plain([x.before,x.body].join(' ')).slice(0,220)}`).join('\n');
+  return{past,future,pastTxt,futTxt}}
+async function makeScene(k,note,title,replaceId){if(!sample)return;
+  const s=S(),sec=allSecs().find(x=>x.id===k);const ls=live.sections||[];const old=replaceId?ls.find(x=>x.id===replaceId):null;
+  const sib=ls.filter(x=>x.after===k).length+pendingLive.filter(x=>x.after===k).length;
+  const anchorN=sec?.n||'';const n=old?old.n:(anchorN?anchorN+'abcdefgh'[Math.min(sib,7)]:'');
+  const tmp={id:old?old.id:'L'+uid(),after:k,pending:true,title:title||old?.title||'New scene',from:note};pendingLive.push(tmp);
+  if(old)live.sections=ls.filter(x=>x.id!==old.id);
+  const el=placeCard(tmp);el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const tl=timeline(k);const canonTxt=await searchCanon(note,8,7000,[sec?.title,sec?.where].filter(Boolean).join(' '));const useTools=await canTools();const cast=(camp.cast?.npcs||[]).map(c=>`${c.name}: ${c.role}`).join('; ');
+  const ctx=[`Campaign: "${OV().name||'Untitled campaign'}", ${settingLine()}.`,
+    members().filter(c=>c.name).length?'Party: '+members().filter(c=>c.name).map(c=>`${c.name} (${c.ancestryClass||'?'}, level ${c.level||1})`).join('; '):`Party: ${partyLv.levels.length} players, level ${s?.level||1}.`,
+    `Tonight: Session ${s?.n}, level ${s?.level}.`,
+    `ALREADY HAPPENED, in order (the players know only what happened here):\n${tl.pastTxt}`,
+    tl.futTxt?`NOT HAPPENED YET (later prepared scenes; the players have NOT been there, have NOT met anyone only introduced there, have NOT found any item or clue from them, and know NOTHING about their secrets):\n${tl.futTxt}`:'',
+    cast?`Established characters (if you use one, keep exactly this role; otherwise invent new characters): ${cast}`:'',
+    `TABLE HOUSE RULES (apply them whenever the scene involves them): ${houseRulesText()}`,
+    canonTxt?`LORE PASSAGES from the DM's sources (follow exactly${srcOrder()?'; if they disagree, follow this order: '+srcOrder():''}):\n${canonTxt}`:'',
+    gloss(note)?'What the campaign notes say about places and people in the note:\n'+gloss(note):'',
+    `TODAY'S IN-GAME DATE: ${gameDate()}.`].filter(Boolean).join('\n\n');
+  const prompt=`You write a short, ready-to-run D&D scene for a NEW Dungeon Master, at the table, because the players just went off-script.\n\n${ctx}\n\nThe DM's note: "${note}"\n\n${canonRule()}\n\nTIMELINE RULE: this detour happens right after "${sec?lab(sec):'the current scene'}" and BEFORE every scene listed under NOT HAPPENED YET. Nothing in it may depend on, mention or assume any item, clue, person, discovery or event from those later scenes. You may only foreshadow them with things the characters could plausibly see or hear at this moment (a rumor, a glimpse, a sound), without revealing their secrets.\n\nWrite the detour scene: 10 to 20 minutes of play, fun, consistent with the setting and with D&D 5e 2014 rules. Use concrete names, prices in gp, and DCs. Give every new character a physical description. If it is a shop, list 4 to 6 useful items with Player's Handbook prices. Add one small complication or hook that fits what has already happened, and end with a natural way to continue to the next prepared scene${tl.future[0]?' ("'+tl.future[0].title+'")':''}. Never decide what the player characters do, say or feel. LANGUAGE: none of the players are native English speakers. Keep the read-aloud text and what characters say vivid and emotional (images, comparisons, rhythm), but use common words that a non-native speaker knows: no rare literary words, no hard idioms. Body text uses only plain paragraphs, lines starting with "- ", and **bold**.${LANG==='pt'?' Write every text value in Brazilian Portuguese, using official Brazilian D&D 5e terms (CD, CA, PV, PO); keep the JSON keys in English.':''}\nReturn ONLY JSON: {"title": "...", "where": "place · time of day", "time": "about 15 min", "read": [{"label": "Read aloud", "text": "2 to 4 vivid sentences"}], "body": "...", "tips": ["2 to 4 short tips for running it"], "npcs": [{"name": "", "role": "", "looks": "", "voice": "", "wants": ""}]}`;
+  try{const r=await sample.json(prompt,{modelTier:'default',...(useTools?{tools:[CANON_TOOL]}:{})});
+    const clean=v=>String(v??'').slice(0,4000);
+    const x={id:tmp.id,after:k,live:true,n,from:note,created:new Date().toISOString(),title:clean(r.title||title||'New scene').slice(0,80),where:clean(r.where).slice(0,160),time:clean(r.time).slice(0,40),
+      read:(Array.isArray(r.read)?r.read:[]).slice(0,3).map(q=>({label:clean(q.label||'Read aloud').slice(0,60),text:clean(q.text)})),body:clean(r.body),tips:(Array.isArray(r.tips)?r.tips:[]).slice(0,5).map(clean),
+      npcs:(Array.isArray(r.npcs)?r.npcs:[]).slice(0,5).map(q=>({name:clean(q.name).slice(0,60),role:clean(q.role).slice(0,120),looks:clean(q.looks).slice(0,400),voice:clean(q.voice).slice(0,200),wants:clean(q.wants).slice(0,200)})).filter(q=>q.name)};
+    pendingLive=pendingLive.filter(y=>y.id!==tmp.id);live.sections=[...(live.sections||[]).filter(y=>y.id!==x.id),x];placeCard(x);saveLive();paintQnTarget()}
+  catch(e){pendingLive=pendingLive.filter(y=>y.id!==tmp.id);if(old){live.sections=[...(live.sections||[]),old];placeCard(old)}
+    const c=old?null:document.getElementById('sec-'+tmp.id);
+    if(old)msg(old.id,e?.code==='rate_limited'?'Claude is busy right now. Try again in a minute.':'The rewrite did not go through, so the old version is kept.');
+    if(c){c.querySelector('[data-pmsg]').textContent=e?.code==='rate_limited'?'Claude is busy right now. Use "+ New scene from my note" to try again in a minute.':e?.code==='not_granted'?'Creating scenes needs Ask Claude to be allowed for this page.':'That scene could not be written. Use "+ New scene from my note" to try again.';c.querySelector('.dots')?.remove();setTimeout(()=>c.remove(),8000)}}}
+let rmArm=null;
+$('#scenes').addEventListener('click',e=>{const re=e.target.dataset.rescene;if(re){const x=(live.sections||[]).find(y=>y.id===re);if(x&&sample)makeScene(x.after,x.from,x.title,x.id);else if(!sample)msg(re,'Rewriting works when this page is open on claude.ai.');return}
+  const mk=e.target.dataset.mkscene;if(mk){if(!sample){msg(mk,'Creating scenes works when this page is open on claude.ai.');return}detect(mk,true);return}
+  const wk=e.target.dataset.wi;if(wk){insertWhatIf(wk,+e.target.dataset.wii);return}
+  const qk=e.target.dataset.qd;if(qk){if(!sample){msg(qk,L('Quick detours work when this page is open on claude.ai.','Os desvios rápidos funcionam quando esta página está aberta no claude.ai.'));return}const q=QD.find(z=>z[0]===e.target.dataset.qdk);if(!q)return;const t=(document.getElementById('sn-'+qk)?.value||'').split('\n').map(v=>v.replace(/^[-•*]\s*/,'').trim()).filter(Boolean).pop();makeScene(qk,q[3]+(t?' DM note: '+t:''),L(q[1],q[2]));return}
+  const rm=e.target.dataset.rmscene;if(!rm)return;if(rmArm!==rm){rmArm=rm;e.target.textContent='Click again to remove';setTimeout(()=>{if(rmArm===rm){rmArm=null;e.target.textContent='Remove this scene'}},3000);return}
+  rmArm=null;live.sections=(live.sections||[]).filter(x=>x.id!==rm).map(x=>x.after===rm?{...x,after:(live.sections.find(y=>y.id===rm)||{}).after}:x);document.getElementById('sec-'+rm)?.remove();saveLive();paintQnTarget()});
+$('#scenes').addEventListener('click',e=>{const id=e.target.dataset.jump;if(id)document.getElementById('sec-'+id)?.scrollIntoView({behavior:'smooth',block:'start'})});
+$('#scenes').addEventListener('change',e=>{const k=e.target.dataset.done;if(!k)return;done[k]=e.target.checked;LS.set('dm-done2',done);e.target.closest('.scene').classList.toggle('isdone',e.target.checked);paintQnTarget()});
+$('#scenes').addEventListener('focusout',()=>setTimeout(()=>{if(runDirty&&!document.activeElement?.matches?.('#scenes textarea'))renderRun()},60));
+
+/* ---------- reference tab ---------- */
+function renderRef(){const s=S();const npcs=s?.npcs||[],stats=s?.stats||[];
+  $('#refbody').innerHTML=`<h2 class="h2">${s?L('NPCs in Session ','PNJs na Sessão ')+esc(s.n):L('NPCs in this session','PNJs nesta sessão')}</h2>${npcs.length?`<div class="cards">${npcs.map(n=>`<div class="panel card">${portrait(n.img,n.name)}<h3>${esc(n.name)}${srcPill(castOf(n)||n)}</h3><div class="meta">${esc(n.role)}</div>${n.looks?`<p style="margin:8px 0 4px"><b>Looks:</b> ${esc(n.looks)}</p>`:''}<p style="margin:8px 0 4px"><b>Voice:</b> ${esc(n.voice)}</p><p style="margin:0"><b>Wants:</b> ${esc(n.wants)}</p>${linksHTML(castOf(n)||n)}</div>`).join('')}</div>`:'<p class="muted">No NPC cards for this session yet. The full cast is in the Campaign tab.</p>'}
+<h2 class="h2">Stat blocks</h2>${stats.length?`<div class="cards">${stats.map(x=>`<div class="panel card stat">${portrait(x.img,x.name)}<h3>${esc(x.name)}</h3><div class="meta">${esc(x.meta)}</div>${x.looks?`<p style="margin:8px 0 0"><b>Looks:</b> ${esc(x.looks)}</p>`:''}<div class="prose">${md(x.body)}</div>${thumbs(x.img?[x.img]:[])}</div>`).join('')}</div>`:'<p class="muted">No stat blocks for this session yet. Search any monster in the Encounters tab.</p>'}
+${houseHTML()}<h2 class="h2">Rules at a glance</h2><div class="cards">${(LANG==='pt'&&window.RULES_PT||RULES).map(r=>(r[0]==='Attacks'||r[0]==='Ataques')?[r[0],critRuleLine()]:r).map(r=>`<div class="panel card"><h3 style="font-size:15px">${esc(r[0])}</h3><p style="margin:6px 0 0">${esc(r[1])}</p></div>`).join('')}</div>`;buildGlossary();linkify($('#refbody'))}
+function houseHTML(){const rs=camp.houserules?.rules||[];
+  const ctl=`<label class="hr-mode">${L('Applies to','Vale para')}<select id="critmode"><option value="players"${houseMode==='players'?' selected':''}>${L('Players only','Só jogadores')}</option><option value="everyone"${houseMode==='everyone'?' selected':''}>${L('Everyone (monsters too)','Todos (monstros também)')}</option><option value="off"${houseMode==='off'?' selected':''}>${L('Off (normal crits)','Desligada (críticos normais)')}</option></select></label>`;
+  return`<h2 class="h2">${L('House rules','Regras da casa')}</h2>${rs.length?`<div class="cards">${rs.map(r=>`<div class="panel card"><h3>${esc(r.title)}</h3><div class="prose">${md(r.text)}</div>${r.id==='crit'?ctl:''}${r.credit?`<p class="muted" style="margin:8px 0 0">${esc(r.credit)}</p>`:''}</div>`).join('')}</div>`:`<p class="muted">${L('No house rules saved yet. Tell Claude what you decide and it will be added here.','Nenhuma regra da casa salva ainda. Diga ao Claude o que você decidir e ela será adicionada aqui.')}</p>`}`}
+
+/* ---------- campaign tab ---------- */
+let partyDirty=false;
+const pcLabel=m=>m?(m.name&&!/^\(/.test(m.name)?m.name:`${(m.player||'?').split(' ')[0]}'s ${((m.ancestryClass||'character').split(/[\s·(]/)[0]||'character').toLowerCase()}`):'?';
+const ptRole=r=>r==='main'?L('Main','Principal'):L('Side','Lateral');
+function threadPlayersHTML(th){const ps=(th.players||[]).filter(x=>x&&x.pc);const ms=members();
+  if(!ps.length)return`<div class="ptin"><div class="ptl">${L('Players in this thread','Jogadores nesta ameaça')}</div><p class="muted" style="margin:0;font-size:14px">${L('No player is tied to this thread yet.','Nenhum jogador ligado a esta ameaça ainda.')}</p></div>`;
+  return`<div class="ptin"><div class="ptl">${L('Players in this thread','Jogadores nesta ameaça')}</div><ul>${ps.slice().sort((a,b)=>(a.role==='main'?0:1)-(b.role==='main'?0:1)).map(x=>`<li><b>${esc(pcLabel(ms.find(m=>m.id===x.pc)))}</b> <span class="ptr ${x.role==='main'?'main':''}">${ptRole(x.role)}</span>${inline(x.how||'')}</li>`).join('')}</ul></div>`}
+function threadGridHTML(t){const ms=members();if(!ms.length||!t.some(th=>(th.players||[]).length))return'';
+  return`<h2 class="h2">${L("Who's in which thread","Quem está em cada ameaça")}</h2><div class="panel"><table class="ptg"><thead><tr><th></th>${t.map(th=>`<th title="${esc(th.name)}">${esc(th.id)}<span class="tn"> · ${esc(th.name)}</span></th>`).join('')}</tr></thead><tbody>${ms.map(m=>`<tr><th>${esc(pcLabel(m))}</th>${t.map(th=>{const x=(th.players||[]).find(p=>p&&p.pc===m.id);return`<td>${x?`<button class="ptc ${x.role==='main'?'main':''}" data-ptc="${esc(m.id)}|${esc(th.id)}" aria-pressed="false">${ptRole(x.role)}</button>`:'<span class="ptn" aria-label="no link">·</span>'}</td>`}).join('')}</tr>`).join('')}</tbody></table><div id="ptdetail" class="muted">${L('Tap a cell to read the link.','Toque numa célula para ler a ligação.')}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ptc]');if(!b)return;const[pc,tid]=b.dataset.ptc.split('|');const th=(camp.threads?.threads||[]).find(x=>x.id===tid);const x=(th?.players||[]).find(p=>p.pc===pc);const m=members().find(y=>y.id===pc);
+  document.querySelectorAll('[data-ptc]').forEach(y=>y.setAttribute('aria-pressed',y===b?'true':'false'));
+  const d=$('#ptdetail');if(d&&x){d.className='';d.innerHTML=`<b>${esc(pcLabel(m))} · ${esc(th.id)} ${esc(th.name)}</b> <span class="ptr ${x.role==='main'?'main':''}">${ptRole(x.role)}</span>${inline(x.how||'')}`;linkify(d)}});
+function renderCampaign(){
+  if($('#partybox')?.contains(document.activeElement)){partyDirty=true;return}
+  const o=camp.overview,t=camp.threads?.threads||[],nd=camp.nodes,cast=camp.cast?.npcs||[];
+  if(!o&&!t.length){$('#campbody').innerHTML=(db?'<div class="panel"><p style="margin:0">The campaign overview isn\'t saved yet. Ask Claude to add it.</p></div>':'<p class="muted">Loading your campaign…</p>')+'<div id="partybox"></div>';renderPartyOnly();return}
+  const meter=th=>`<div class="meter" aria-label="Stage ${th.stage} of 5">${(th.stages||[]).map((s,i)=>`<span class="${i+1<th.stage?'past':i+1===th.stage?'now':''}">${esc(s.label)}</span>`).join('')}</div>`;
+  $('#campbody').innerHTML=`
+<div class="panel"><h2 class="h2">${esc(o?.name||'The campaign')}</h2>${md(o?.premise)}${(o?.settings||[]).length?`<dl class="kv">${o.settings.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:''}</div>
+<h2 class="h2">The long-term plan</h2><div class="phases">${(o?.phases||[]).map(p=>`<div class="panel phase${p.current?' cur':''}"><div class="meta">${p.current?`<b>${L('You are here','Você está aqui')}</b> · `:''}${L('Levels','Níveis')} ${esc(p.levels)} · ${esc(p.sessions)}</div><h3>${esc(p.name)}</h3><div class="prose">${md(p.summary)}</div></div>`).join('')}</div>
+${o?.twist?`<div class="tip">${md(o.twist)}</div>`:''}
+<div id="partybox"></div>
+${threadGridHTML(t)}
+<h2 class="h2">The threats</h2><p class="muted" style="margin:0">Each one grows a stage whenever the players ignore it for a session. Claude updates the stages after reading your notes.</p>
+<div class="threads">${t.map(th=>`<article class="panel thread"><h3>${esc(th.id)} · ${esc(th.name)}</h3>${meter(th)}<p>${inline(th.short)}</p>${threadPlayersHTML(th)}<details><summary>What the players can learn, every stage, and how to stop it</summary><p><b>Obvious:</b> ${inline(th.obvious)}</p><p><b>Discoverable:</b> ${inline(th.discoverable)}</p><p><b>Secret:</b> ${inline(th.secret)}</p><ol class="stages">${(th.stages||[]).map((s,i)=>`<li class="${i+1<th.stage?'past':i+1===th.stage?'now':''}"><div class="sh"><b>${i+1} · ${esc(s.label)}</b>${i+1===th.stage?'<span class="here">Current</span>':''}</div><dl><dt>Triggered by</dt><dd>${esc(s.trigger)}</dd><dt>Players see</dt><dd>${esc(s.visible)}</dd>${s.reversal&&s.reversal!=='—'?`<dt>Pushed back by</dt><dd>${esc(s.reversal)}</dd>`:''}</dl></li>`).join('')}</ol><p><b>Speeds it up:</b> ${inline(th.accelerants)}</p><p><b>How the party can stop it:</b> ${inline(th.levers)}</p></details></article>`).join('')}</div>
+<h2 class="h2">Ready-made situations</h2><div class="stack">${(nd?.nodes||[]).map(n=>`<details class="panel"><summary><b>${esc(n.title)}</b> <span class="muted">· ${L('thread','ameaça')} ${esc(n.thread)} · ${L('levels','níveis')} ${esc(n.levels)}</span></summary><p><b>Situation:</b> ${inline(n.situation)}</p><p><b>Ways in:</b> ${inline(n.ways)}</p><p><b>If the party never comes:</b> ${inline(n.ifNever)}</p><p><b>Connects to:</b> ${inline(n.connects)}</p></details>`).join('')}</div>
+<h2 class="h2">Adventure hooks</h2><div class="panel"><ul class="hooks">${(nd?.seeds||[]).map(x=>`<li><b>${esc(x.title)}</b> <span class="muted">(${esc(x.level)})</span>: ${inline(x.text)}</li>`).join('')}</ul></div>
+<h2 class="h2">The cast</h2><div class="cards">${cast.map(n=>`<div class="panel card">${portrait(n.img,n.name)}<h3>${esc(n.name)}${srcPill(n)}</h3><div class="meta">${esc(n.role)} · ${L('thread','ameaça')} ${esc(n.thread)}</div>${n.looks?`<p style="margin:8px 0 4px"><b>Looks:</b> ${esc(n.looks)}</p>`:''}<p style="margin:8px 0 4px"><b>Voice:</b> ${esc(n.voice)}</p><p style="margin:0 0 4px"><b>Wants:</b> ${esc(n.wants)}</p><p style="margin:0"><b>Secret:</b> ${esc(n.secret)}</p>${linksHTML(n)}</div>`).join('')}</div>
+<h2 class="h2">What's changed</h2><div class="panel"><ul class="hooks">${(o?.changelog||[]).slice().reverse().map(c=>`<li><b>${esc(c.date)}</b>: ${inline(c.text)}</li>`).join('')}</ul></div>`;
+  renderPartyOnly();buildGlossary();linkify($('#campbody'));
+}
+
+/* ---------- reveals: build a belief, plant clues, break it ---------- */
+let revDone={};
+function revClues(r){return (r.clues||[]).map((c,i)=>({...c,key:(r.id||'r')+':'+(c.id||i)}))}
+function clueHTML(c,label){const d=!!revDone[c.key];return`<label class="rcl${d?' done':''}"><input type="checkbox" data-clue="${esc(c.key)}"${d?' checked':''}>${label}<span class="rtx">${inline(c.text)}${c.fair?`<span class="rfair">${esc(L('fair clue: ','pista justa: '))}${esc(c.fair)}</span>`:''}</span></label>`}
+function revState(r){const cl=revClues(r),n=cl.filter(c=>revDone[c.key]).length;
+  if(revDone[(r.id||'r')+':revealed'])return['don',L('Revealed','Revelado')];
+  if(!n)return['',L('Not started','Não começou')];
+  return['bld',`${L('Building','Construindo')} · ${n} ${L('of','de')} ${cl.length} ${L('clues','pistas')}`]}
+function renderReveals(){const box=$('#revbody');if(!box)return;const R=camp.reveals?.reveals||[];
+  if(!R.length){box.innerHTML=db?`<div class="panel"><p style="margin:0">${L('No reveals planned yet. Ask Claude to plan some.','Nenhuma revelação planejada ainda. Peça ao Claude para planejar algumas.')}</p></div>`:'<p class="muted">Loading your campaign…</p>';return}
+  const open=new Set([...box.querySelectorAll('details.rv[open]')].map(d=>d.dataset.rv));const shown=new Set([...box.querySelectorAll('.rtruth.show')].map(d=>d.dataset.rv));const first=!box.querySelector('details.rv');
+  box.innerHTML=`<div><h2 class="h2" style="margin-top:0">${L('Reveals','Revelações')}</h2><p class="muted rvintro">${esc(camp.reveals.intro||L('Build a belief for a few sessions, then break it. The truth stays blurred until you click, so players glancing at your screen see nothing.','Construa uma crença por algumas sessões, depois quebre. A verdade fica borrada até você clicar.'))}</p></div>`+
+  R.map((r,ri)=>{const id=r.id||'r'+ri;const cl=revClues(r);const[st,stx]=revState(r);const isOpen=open.has(id)||(first&&ri===R.findIndex(x=>revState(x)[0]!=='don'));
+    return`<details class="panel rv" data-rv="${esc(id)}"${isOpen?' open':''}><summary><h3>${esc(r.title)}</h3>${r.tags?`<span class="rchip">${esc(r.tags)}</span>`:''}<span class="rbar" aria-hidden="true">${cl.map(c=>`<i class="${revDone[c.key]?'on':''}"></i>`).join('')}<i class="st"></i></span><span class="rchip ${st}">${esc(stx)}</span>${r.when?`<span class="rchip">${esc(L('Reveal: ','Revelação: '))}${esc(r.when)}</span>`:''}</summary>
+<div class="rvb"><div class="rtwo"><div class="rbox"><div class="rlab">${L('What the players believe','O que os jogadores acreditam')}</div>${inline(r.belief)}</div><div class="rbox rtruth${shown.has(id)?' show':''}" data-rv="${esc(id)}"><div class="rlab">${L('The truth','A verdade')}<button type="button" class="rshow" data-show="${esc(id)}">${shown.has(id)?L('Hide','Esconder'):L('Click to show','Clique para ver')}</button></div><div class="rt">${inline(r.truth)}</div></div></div>
+${cl.length?`<div><div class="rlab">${L('Clues to plant','Pistas para plantar')}</div>${cl.map(c=>clueHTML(c,`<span class="rs">${c.n?'S'+esc(c.n):''}</span>`)).join('')}</div>`:''}
+<div class="rmeta">${r.moment?`<p><b>${L('The moment:','O momento:')}</b> ${inline(r.moment)}</p>`:''}${r.after?`<p><b>${L('After:','Depois:')}</b> ${inline(r.after)}</p>`:''}${r.note?`<p class="muted">${inline(r.note)}</p>`:''}</div>
+<label class="rcl" style="border-top:1px solid var(--line);padding-top:10px"><input type="checkbox" data-clue="${esc(id)}:revealed"${revDone[id+':revealed']?' checked':''}><span class="rtx"><b>${L('Revealed at the table','Revelado na mesa')}</b></span></label></div></details>`}).join('');
+  buildGlossary();linkify(box)}
+function renderPlant(){const box=$('#plantbox');if(!box)return;const s=S();const n=s&&s.kind!=='pocket'?String(s.n):null;const R=camp.reveals?.reveals||[];
+  const items=[];if(n)R.forEach((r,ri)=>{if(revDone[(r.id||'r'+ri)+':revealed'])return;revClues(r).forEach(c=>{if(String(c.n)===n)items.push(clueHTML(c,`<span class="rs" hidden></span>`).replace('<span class="rtx">',`<span class="rtx"><span class="rtw">${esc(r.short||r.title)}:</span> `))})});
+  box.hidden=!items.length;const inn=$('#plantin');if(!items.length){inn.innerHTML='';return}
+  $('#planthd').textContent=L('Plant tonight','Plante hoje')+` (${items.length})`;
+  inn.innerHTML=`<div class="muted" style="font-size:13px">${L('Tick a clue when the players see it. Reveals keeps count.','Marque a pista quando os jogadores a virem. A aba Revelações conta.')}</div><div>${items.join('')}</div>`;linkify(inn)}
+document.addEventListener('change',e=>{const k=e.target.dataset?.clue;if(!k)return;if(e.target.checked)revDone[k]=true;else delete revDone[k];renderReveals();renderPlant();save('screen/reveals',{done:revDone})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;e.preventDefault();const t=b.closest('.rtruth');t.classList.toggle('show');b.textContent=t.classList.contains('show')?L('Hide','Esconder'):L('Click to show','Clique para ver')});
+function renderPartyOnly(){const box=$('#partybox');if(!box)return;const m=members();
+  box.innerHTML=`<h2 class="h2">The party</h2><p class="muted" style="margin:0 0 10px">Type in each character, including their backstory and personal goal. Then ask Claude to weave the backstories in: it writes a personal thread for each character and adds their moments to the upcoming sessions.</p>${m.length?'':'<div class="panel"><p style="margin:0">No characters yet. Add one for each player.</p></div>'}
+<div class="stack">${m.map((c,i)=>`<form class="panel pform" data-pi="${i}">${c.portrait?portrait(c.portrait,c.name):''}<div class="pgrid"><label>Character name<input name="name" value="${esc(c.name)}" required></label><label>Player<input name="player" value="${esc(c.player)}"></label><label>Race and class<input name="ancestryClass" value="${esc(c.ancestryClass)}" placeholder="e.g. Halfling rogue"></label><label>Level<input name="level" type="number" min="1" max="20" value="${esc(c.level||1)}"></label><label>Max HP<input name="hp" type="number" min="1" value="${esc(c.hp||'')}"></label><label>AC<input name="ac" type="number" min="1" value="${esc(c.ac||'')}"></label></div><label>Personal goal<input name="goal" value="${esc(c.goal)}" placeholder="What do they want most?"></label><label>Backstory<textarea name="backstory" rows="5" placeholder="Paste or write their backstory">${esc(c.backstory)}</textarea></label><div class="btns"><button class="pri" type="submit">Save</button><button type="button" data-pdel="${i}" class="warn">Remove</button><span class="saved" data-pmsg></span></div></form>`).join('')}</div>
+<button id="padd" style="margin-top:10px">+ Add a character</button>`}
+document.addEventListener('submit',e=>{const f=e.target.closest('.pform');if(!f)return;e.preventDefault();const i=+f.dataset.pi;const m=members().map(x=>({...x}));const fd=new FormData(f);
+  m[i]={...m[i],name:String(fd.get('name')||'').slice(0,60),player:String(fd.get('player')||'').slice(0,60),ancestryClass:String(fd.get('ancestryClass')||'').slice(0,80),level:Math.min(20,Math.max(1,parseInt(fd.get('level'),10)||1)),hp:parseInt(fd.get('hp'),10)||null,ac:parseInt(fd.get('ac'),10)||null,goal:String(fd.get('goal')||'').slice(0,300),backstory:String(fd.get('backstory')||'').slice(0,20000)};
+  camp.party={members:m,updated:new Date().toISOString().slice(0,10)};save('campaign/party',camp.party);f.querySelector('[data-pmsg]').textContent='Saved';renderEncParty()});
+let pdelArm=-1;
+document.addEventListener('click',e=>{
+  if(e.target.id==='padd'){const m=members().map(x=>({...x}));m.push({id:uid(),name:'',player:'',ancestryClass:'',level:1,goal:'',backstory:''});camp.party={members:m};renderPartyOnly();document.querySelector(`.pform[data-pi="${m.length-1}"] input`)?.focus();return}
+  const d=e.target.dataset.pdel;if(d==null)return;const i=+d;
+  if(pdelArm!==i){pdelArm=i;e.target.textContent='Click again to remove';setTimeout(()=>{pdelArm=-1;e.target.textContent='Remove'},3000);return}
+  pdelArm=-1;const m=members().filter((_,j)=>j!==i);camp.party={members:m};save('campaign/party',camp.party);renderPartyOnly();renderEncParty()});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(partyDirty&&!$('#partybox')?.contains(document.activeElement)){partyDirty=false;renderCampaign()}},50)});
+
+/* ---------- up now + combat ---------- */
+function health(c){if(c.hp<=0)return'down';if(c.hp<=c.max/2)return'bloodied';if(c.hp<c.max)return'wounded';return'unhurt'}
+function paintUp(){const c=combat.list[combat.turn];
+  if(!c){$('#upname').textContent='–';$('#updetail').textContent='Start a fight in the Combat tab.';$('#chiptxt').textContent='No fight running';return}
+  $('#upname').textContent=c.name;const nx=combat.list[(combat.turn+1)%combat.list.length];
+  const HL={unhurt:'ileso',wounded:'ferido',bloodied:'sangrando',down:'caído'};$('#updetail').textContent=`${c.side==='pc'?L('Player','Jogador'):c.side==='foe'?L('Enemy','Inimigo'):L('Ally','Aliado')} · ${L('HP','PV')} ${c.hp}/${c.max} (${L(health(c),HL[health(c)])}) · ${L('AC','CA')} ${c.ac}${c.cond?' · '+c.cond:''}${nx&&nx!==c?' · '+L('next','próximo')+': '+nx.name:''}`;
+  $('#chiptxt').textContent=L(`Round ${combat.round} · ${c.name}'s turn`,`Rodada ${combat.round} · vez de ${c.name}`)}
+function sortList(){const cur=combat.list[combat.turn]?.id;combat.list.sort((a,b)=>(b.init-a.init)||((b.side==='pc')-(a.side==='pc')));const i=combat.list.findIndex(c=>c.id===cur);combat.turn=i<0?0:i}
+function commit(){sortList();renderCombat();save('screen/combat',combat)}
+function renderCombat(){paintUp();$('#rnd').textContent=L('Round ','Rodada ')+combat.round;$('#ctempty').hidden=combat.list.length>0;
+  $('#ctbody').innerHTML=combat.list.map((c,i)=>{const pct=Math.max(0,Math.min(100,c.hp/c.max*100));
+  return`<tr class="${i===combat.turn?'cur':''}" data-id="${esc(c.id)}"><td><input type="number" data-f="init" value="${esc(c.init)}" aria-label="Initiative"></td><td><strong>${esc(c.name)}</strong> <span class="side ${esc(c.side)}">${c.side==='pc'?'Player':c.side==='foe'?'Enemy':'Ally'}</span></td><td><div class="hp"><span class="bar"><i class="${pct<=50?'low':''}" style="width:${pct}%"></i></span>${esc(c.hp)}/${esc(c.max)}</div></td><td><div class="hp"><input type="number" min="0" data-amt placeholder="0" aria-label="Amount"><button data-act="dmg" class="warn">Dmg</button><button data-act="heal">Heal</button></div></td><td>${esc(c.ac)}</td><td><input class="cond" data-f="cond" value="${esc(c.cond||'')}" placeholder="e.g. prone"></td><td><button data-act="del" aria-label="Remove ${esc(c.name)}">✕</button></td></tr>`}).join('')}
+$('#ctbody').addEventListener('click',e=>{const act=e.target.dataset.act;if(!act)return;const tr=e.target.closest('tr');const c=combat.list.find(x=>x.id===tr.dataset.id);if(!c)return;
+  if(act==='del'){const i=combat.list.indexOf(c);combat.list.splice(i,1);if(combat.turn>=combat.list.length)combat.turn=0;else if(i<combat.turn)combat.turn--;return commit()}
+  const n=parseInt(tr.querySelector('[data-amt]').value,10);if(!(n>0))return;c.hp=act==='dmg'?Math.max(0,c.hp-n):Math.min(c.max,c.hp+n);commit()});
+$('#ctbody').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const c=combat.list.find(x=>x.id===e.target.closest('tr').dataset.id);if(!c)return;c[f]=f==='init'?(parseInt(e.target.value,10)||0):e.target.value.trim().slice(0,60);commit()});
+$('#next').onclick=()=>{if(!combat.list.length)return;combat.turn++;if(combat.turn>=combat.list.length){combat.turn=0;combat.round++}commit()};
+$('#next2').onclick=()=>$('#next').click();
+$('#prev').onclick=()=>{if(!combat.list.length)return;combat.turn--;if(combat.turn<0){if(combat.round>1){combat.round--;combat.turn=combat.list.length-1}else combat.turn=0}commit()};
+const monFor=x=>{const m=MON.find(y=>y.n===x.m);return m?{n:x.label||m.n,cr:m.cr,xp:m.xp,hp:x.hp||m.hp,max:m.hp,ac:m.ac,dex:m.dex,side:x.side||'foe'}:null};
+function addFight(f){if(!MON.length)return;const wasEmpty=!combat.list.length;f.monsters.forEach(x=>{const m=monFor(x);if(!m)return;for(let k=1;k<=(x.c||1);k++)combat.list.push({id:uid(),name:(x.c||1)>1?`${m.n} ${k}`:m.n,side:m.side,init:rnd(20)+(m.dex||0),hp:m.hp,max:Math.max(m.max,m.hp),ac:m.ac,cond:''})});if(wasEmpty){combat.round=1;combat.turn=0}commit()}
+function renderPresets(){const f=S()?.fights||[];$('#presets').innerHTML=f.length?f.map((x,i)=>`<button data-p="${i}">${esc(x.name)}</button>`).join(''):'<span class="muted">No prepared fights in this session.</span>';
+  $('#encpresets').innerHTML=f.length?f.map((x,i)=>`<button data-ep="${i}">${esc(x.name)}</button>`).join(''):'<span class="muted">None in this session.</span>'}
+$('#presets').addEventListener('click',e=>{const f=S()?.fights?.[e.target.dataset.p];if(f){fightMus=f.music||'combat';addFight(f);renderFM()}});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const name=$('#an').value.trim();if(!name)return;const max=parseInt($('#ah').value,10)||10;const iv=$('#ai').value;
+  combat.list.push({id:uid(),name:name.slice(0,40),side:$('#as').value,init:iv===''?rnd(20):parseInt(iv,10),hp:max,max,ac:$('#aa').value||'?',cond:''});
+  $('#an').value=$('#ai').value=$('#ah').value=$('#aa').value='';commit();$('#an').focus()});
+$('#addparty').onclick=()=>{const m=members().filter(c=>c.name);if(!m.length){$('#addparty').textContent='Add characters in the Campaign tab first';setTimeout(()=>$('#addparty').textContent='Add my party',2500);return}
+  m.forEach(c=>{if(!combat.list.some(x=>x.side==='pc'&&x.name===c.name))combat.list.push({id:uid(),name:c.name,side:'pc',init:0,hp:c.hp||10,max:c.hp||10,ac:c.ac||'?',cond:''})});commit()};
+$('#clearfoes').onclick=()=>{combat.list=combat.list.filter(c=>c.side==='pc');combat.round=1;combat.turn=0;commit()};
+let armed=false;$('#clearall').onclick=e=>{if(!armed){armed=true;e.target.textContent='Click again to clear everyone';setTimeout(()=>{armed=false;e.target.textContent='Clear everyone'},3000);return}armed=false;e.target.textContent='Clear everyone';combat={round:1,turn:0,list:[]};commit()};
+
+/* ---------- encounter builder ---------- */
+const TH=[[25,50,75,100],[50,100,150,200],[75,150,225,400],[125,250,375,500],[250,500,750,1100],[300,600,900,1400],[350,750,1100,1700],[450,900,1400,2100],[550,1100,1600,2400],[600,1200,1900,2800],[800,1600,2400,3600],[1000,2000,3000,4500],[1100,2200,3400,5100],[1250,2500,3800,5700],[1400,2800,4300,6400],[1600,3200,4800,7200],[2000,3900,5900,8800],[2100,4200,6300,9500],[2400,4900,7300,10900],[2800,5700,8500,12700]];
+const SCALE=[0.5,1,1.5,2,2.5,3,4,5],VN=['Trivial','Easy','Medium','Hard','Deadly'];
+const VNL=()=>LANG==='pt'?['Trivial','Fácil','Médio','Difícil','Mortal']:VN;
+const crNum=c=>String(c).includes('/')?(+String(c).split('/')[0])/(+String(c).split('/')[1]):+c;
+function multIdx(n,size){let i=n<=1?1:n===2?2:n<=6?3:n<=10?4:n<=14?5:6;if(size<3)i++;else if(size>=6)i--;return Math.max(0,Math.min(7,i))}
+function rate(list){const size=partyLv.levels.length;const n=list.reduce((a,m)=>a+m.c,0);const base=list.reduce((a,m)=>a+m.xp*m.c,0);const mult=n?SCALE[multIdx(n,size)]:0;const adj=Math.round(base*mult);
+  const th=[0,1,2,3].map(k=>partyLv.levels.reduce((a,l)=>a+TH[Math.min(20,Math.max(1,l))-1][k],0));let v=0;th.forEach((t,k)=>{if(adj>=t)v=k+1});return{n,base,mult,adj,th,v}}
+function renderEncParty(){const m=members().filter(c=>c.level);$('#useparty').hidden=!m.length||m.length<partyLv.levels.length;if(m.length)$('#useparty').textContent=L(`Use my party's levels (${m.map(c=>c.level).join(', ')})`,`Usar os níveis do meu grupo (${m.map(c=>c.level).join(', ')})`)}
+function renderEnc(){
+  $('#pcount').textContent=partyLv.levels.length+(partyLv.levels.length===1?L(' player',' jogador'):L(' players',' jogadores'));
+  $('#plevels').innerHTML=partyLv.levels.map((l,i)=>`<label>${L('Player','Jogador')} ${i+1}<select data-pl="${i}">${Array.from({length:20},(_,k)=>`<option${k+1===l?' selected':''}>${k+1}</option>`).join('')}</select></label>`).join('');
+  $('#enclist').innerHTML=enc.length?enc.map((m,i)=>`<div class="erow"><div><strong>${esc(m.n)}</strong> <small>${L('CR','ND')} ${esc(m.cr)} · ${esc(m.xp)} XP · ${L('HP','PV')} ${esc(m.hp)} · ${L('AC','CA')} ${esc(m.ac)}</small></div><div class="cnt"><button data-ec="${i}" data-d="-1" aria-label="One fewer">−</button><span>${m.c}</span><button data-ec="${i}" data-d="1" aria-label="One more">+</button></div><button data-er="${i}" aria-label="Remove ${esc(m.n)}">✕</button></div>`).join(''):'<p class="muted" style="margin:0">No monsters yet. Search below or load one of this session\'s fights.</p>';
+  const r=rate(enc);const tgt=+$('#target').value;
+  $('#verdict').textContent=r.n?VN[r.v]:'–';$('#verdict').className='verdict v'+(r.n?r.v:0);
+  $('#encxp').innerHTML=r.n?L(`${r.base} XP × ${r.mult} (${r.n} monster${r.n>1?'s':''}) = <b>${r.adj} adjusted XP</b><br>Reward if they win: ${Math.floor(r.base/partyLv.levels.length)} XP each`,`${r.base} XP × ${r.mult} (${r.n} monstro${r.n>1?'s':''}) = <b>${r.adj} XP ajustado</b><br>Recompensa se vencerem: ${Math.floor(r.base/partyLv.levels.length)} XP cada`):L('Add monsters to rate the fight','Adicione monstros para avaliar o combate');
+  const max=r.th[3]*1.6;const pct=x=>Math.min(100,x/max*100);const cols=['var(--line)','color-mix(in srgb,var(--green) 45%,transparent)','var(--green)','var(--gold)','var(--red)'];const edges=[0,...r.th,max];
+  $('#dbar').innerHTML=`<div class="zones">${cols.map((c,k)=>`<i style="width:${pct(edges[k+1])-pct(edges[k])}%;background:${c}"></i>`).join('')}</div>${r.n?`<span class="mark" style="left:${Math.min(99.5,pct(r.adj))}%"><b>${r.adj>max?r.adj+' ▶':r.adj}</b></span>`:''}<div class="legend">${r.th.map((t,k)=>`<span><i style="background:${cols[k+1]}"></i>${VNL()[k+1]} ${L('from','a partir de')} ${t} XP</span>`).join('')}</div>`;
+  const maxL=Math.max(...partyLv.levels);const w=[];
+  enc.forEach(m=>{const c=crNum(m.cr);if(c>maxL+1||(maxL<=2&&c>=2))w.push(L(`${esc(m.n)} (CR ${esc(m.cr)}) can drop a level ${maxL} character in one or two hits. Give it a reason to hold back: it flees when hurt, fights over food, or retreats after a few rounds.`,`${esc(m.n)} (ND ${esc(m.cr)}) pode derrubar um personagem de nível ${maxL} com um ou dois golpes. Dê a ele um motivo para se conter: foge quando ferido, briga pela comida ou recua depois de algumas rodadas.`))});
+  if(r.n>partyLv.levels.length*2)w.push('Lots of monsters: this fight will take a long time to run. Group identical monsters and give them one initiative.');
+  $('#encwarn').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('');
+  const sg=[];
+  if(r.n&&r.v>tgt){enc.forEach((m,i)=>{const t=enc.map((x,j)=>j===i?{...x,c:x.c-1}:x).filter(x=>x.c>0);const q=rate(t);if(q.v<=tgt)sg.push(`${L('Remove one','Remova um')} ${esc(m.n)} → ${VNL()[q.v]} (${q.adj} XP)`)});if(!sg.length)sg.push('Even one fewer monster stays above your target. Swap in a weaker monster, or have the strongest one start wounded or flee early.')}
+  else if(r.n&&r.v<tgt){enc.forEach(m=>{const t=enc.map(x=>x===m?{...x,c:x.c+1}:x);const q=rate(t);if(q.v===tgt)sg.push(`${L('Add one more','Adicione mais um')} ${esc(m.n)} → ${VNL()[q.v]} (${q.adj} XP)`)});if(!sg.length)sg.push(L(`To reach ${VN[tgt]}, add a tougher monster, or more of these.`,`Para chegar a ${VNL()[tgt]}, adicione um monstro mais forte ou mais destes.`))}
+  else if(r.n)sg.push(L(`Right on target: ${VN[tgt]}.`,`Exatamente no objetivo: ${VNL()[tgt]}.`));
+  $('#encsugg').innerHTML=sg.length?`<ul class="sugg">${sg.slice(0,4).map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
+}
+function saveEnc(){LS.set('dm-enc',enc)}
+function addMon(m,c=1){const f=enc.find(x=>x.n===m.n);if(f)f.c+=c;else enc.push({n:m.n,cr:m.cr,xp:m.xp,hp:m.hp,ac:m.ac,dex:m.dex,c});saveEnc();renderEnc()}
+$('#msearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(!q){$('#mresults').innerHTML='';return}
+  const hits=MON.filter(m=>m.n.toLowerCase().includes(q)).slice(0,8);
+  $('#mresults').innerHTML=hits.length?hits.map(m=>`<button data-mn="${esc(m.n)}"><span>${esc(m.n)}${m.camp?' <small>· this campaign</small>':''}</span><small>${L('CR','ND')} ${esc(m.cr)} · ${esc(m.xp)} XP</small></button>`).join(''):'<p class="muted" style="margin:0">No match.</p>'});
+$('#mresults').addEventListener('click',e=>{const b=e.target.closest('[data-mn]');if(!b)return;const m=MON.find(x=>x.n===b.dataset.mn);if(m){addMon(m);$('#msearch').value='';$('#mresults').innerHTML='';$('#msearch').focus()}});
+$('#enclist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.er!=null){enc.splice(+b.dataset.er,1)}else if(b.dataset.ec!=null){const m=enc[+b.dataset.ec];m.c+=+b.dataset.d;if(m.c<1)enc.splice(+b.dataset.ec,1)}saveEnc();renderEnc()});
+$('#encpresets').addEventListener('click',e=>{const f=S()?.fights?.[e.target.dataset.ep];if(!f||!MON.length)return;enc=[];f.monsters.forEach(x=>{const m=monFor(x);if(m)addMon(m,x.c||1)})});
+$('#plevels').addEventListener('change',e=>{const i=e.target.dataset.pl;if(i==null)return;partyLv.levels[+i]=+e.target.value;renderEnc();save('screen/party',partyLv)});
+$('#pplus').onclick=()=>{if(partyLv.levels.length<10){partyLv.levels.push(partyLv.levels[partyLv.levels.length-1]||1);renderEnc();save('screen/party',partyLv)}};
+$('#pminus').onclick=()=>{if(partyLv.levels.length>1){partyLv.levels.pop();renderEnc();save('screen/party',partyLv)}};
+$('#useparty').onclick=()=>{const m=members().filter(c=>c.level);if(!m.length)return;partyLv={levels:m.map(c=>c.level)};renderEnc();save('screen/party',partyLv)};
+$('#target').onchange=renderEnc;
+$('#encclear').onclick=()=>{enc=[];saveEnc();renderEnc()};
+$('#tocombat').onclick=()=>{if(!enc.length)return;enc.forEach(m=>{for(let k=1;k<=m.c;k++)combat.list.push({id:uid(),name:m.c>1?`${m.n} ${k}`:m.n,side:'foe',init:rnd(20)+(m.dex||0),hp:m.hp,max:Math.max(m.hp,m.max||m.hp),ac:m.ac,cond:''})});commit();tab('combat')};
+$('#askenc').onclick=()=>{const r=rate(enc);if(!r.n)return;$('#q').value=`I'm planning a fight: ${enc.map(m=>`${m.c}× ${m.n} (CR ${m.cr})`).join(', ')} against ${partyLv.levels.length} players of level ${partyLv.levels.join(', ')}. The calculator says ${VN[r.v]} (${r.adj} adjusted XP). How should I run it so it's exciting but fair? Any tactics, terrain or ways to adjust mid-fight?`;tab('ask');$('#q').focus()};
+(window.__MONSTERS?Promise.resolve(window.__MONSTERS):fetch('srd-monsters.json').then(r=>r.json())).then(d=>{MON=d;if(S())renderRun();$('#msearch').placeholder=L(`Search ${d.length} monsters, e.g. goblin, wolf, owlbear`,`Buscar entre ${d.length} monstros, ex.: goblin, lobo, owlbear`)}).catch(()=>{$('#mresults').textContent='The monster list could not load. Reload the page to try again.'});
+
+/* ---------- maps + lightbox ---------- */
+function renderMaps(){const ks=Object.keys(ART()).filter(k=>ART()[k]?.kind==='map'&&IMG(k));$('#mapsbody').innerHTML=ks.length?ks.map(k=>{const m=IMG(k);return`<figure class="panel mapfig"><button class="thumb big" data-img="${esc(k)}" aria-label="Open ${esc(m.alt)}"><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy"></button><figcaption class="muted">${esc(m.cap)}${esc(artCap(k))}</figcaption></figure>`}).join(''):`<p class="muted" style="margin:0">${L('No maps yet. Ask Claude to add your maps, with where they come from.','Nenhum mapa ainda. Peça ao Claude para adicionar seus mapas, com a origem de cada um.')}</p>`}
+let lbFull=false;
+function openLB(k,cap){const isP=k.startsWith('p:'),key=isP?k.slice(2):k,im=IMG(key);if(!im)return;const m=isP?{src:im.src,alt:L('Portrait of ','Retrato de ')+(cap||''),cap:(cap||'')+artCap(key)}:{src:im.src,alt:im.alt,cap:im.cap+artCap(key)};$('#lbimg').src=m.src;$('#lbimg').alt=m.alt;$('#lbcap').textContent=m.cap;lbFull=false;$('#lb').classList.remove('full');$('#lbzoom').textContent='Full size';$('#lb').hidden=false;$('#lbclose').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-img]');if(b){hideBub();openLB(b.dataset.img,b.dataset.cap)}});
+$('#lbclose').onclick=()=>{$('#lb').hidden=true};
+$('#lbzoom').onclick=()=>{lbFull=!lbFull;$('#lb').classList.toggle('full',lbFull);$('#lbzoom').textContent=lbFull?'Fit to screen':'Full size'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lb').hidden)$('#lb').hidden=true});
+
+const hist=[];
+/* ---------- house rules + crit damage ---------- */
+let houseMode=LS.get('dm-crit','off');if(!['players','everyone','off'].includes(houseMode))houseMode='off';
+function critRuleLine(prefix=true){
+  const pre=prefix?L('d20 + attack bonus vs. AC; equal or higher hits. ','d20 + bônus de ataque contra a CA; igual ou maior acerta. '):'';
+  const body=houseMode==='off'?L('A natural 20 is a critical hit: roll the damage dice twice.','Um 20 natural é um acerto crítico: role os dados de dano duas vezes.')
+   :houseMode==='everyone'?L('A natural 20 is a critical hit. For everyone, monsters included (house rule): take the maximum of the damage dice and roll them once more; flat bonuses are added once.','Um 20 natural é um acerto crítico. Para todos, monstros incluídos (regra da casa): use o valor máximo dos dados de dano e role-os mais uma vez; bônus fixos são somados uma vez.')
+   :L('A natural 20 is a critical hit. For player characters (house rule): take the maximum of the damage dice and roll them once more; flat bonuses are added once. Monsters roll the damage dice twice as usual.','Um 20 natural é um acerto crítico. Para personagens dos jogadores (regra da casa): use o valor máximo dos dados de dano e role-os mais uma vez; bônus fixos são somados uma vez. Monstros rolam os dados de dano duas vezes, como de costume.');
+  return pre+body}
+const critOn=who=>houseMode==='everyone'||(houseMode==='players'&&who==='player');
+function parseDmg(src){const t=String(src||'').toLowerCase().replace(/\s+/g,'');if(!t)return null;const re=/([+-]?)(?:(\d*)d(\d+)|(\d+))/g;let m,used=0;const dice=[];let flat=0;
+  while((m=re.exec(t))){if(m.index!==used)return null;used=re.lastIndex;const sg=m[1]==='-'?-1:1;
+    if(m[3]){const n=m[2]===''?1:+m[2],sd=+m[3];if(n<1||n>50||sd<2||sd>100)return null;dice.push({sg,n,sd})}else flat+=sg*(+m[4])}
+  return used===t.length&&dice.length?{dice,flat}:null}
+function rollCrit(dm,improved){let total=dm.flat;const parts=[];
+  dm.dice.forEach(d=>{const cnt=improved?d.n:2*d.n;const rolls=Array.from({length:cnt},()=>rnd(d.sd));const sum=rolls.reduce((a,b)=>a+b,0),base=improved?d.n*d.sd:0;total+=d.sg*(base+sum);
+    parts.push(`${d.sg<0?'−':''}${d.n}d${d.sd}: ${improved?base+' ('+L('max','máx.')+') + ':''}${rolls.join('+')}`)});return{total,parts}}
+function critAvgs(dm){let a=dm.flat,b=dm.flat;dm.dice.forEach(d=>{a+=d.sg*2*d.n*(d.sd+1)/2;b+=d.sg*(d.n*d.sd+d.n*(d.sd+1)/2)});return{normal:a,improved:b}}
+function doCrit(){$('#critbox').open=true;const out=$('#cdout');const dm=parseDmg($('#cdx').value);
+  if(!dm){out.textContent=L('Type dice like 2d6+3 or 1d8+3+2d6 (the attack\'s damage dice, plus any extra dice).','Digite dados como 2d6+3 ou 1d8+3+2d6 (os dados de dano do ataque, mais dados extras).');return}
+  const who=$('#cdw').value,imp=critOn(who),r=rollCrit(dm,imp),av=critAvgs(dm);const fmt=x=>Number.isInteger(x)?x:x.toFixed(1);
+  const flat=dm.flat?`\n${dm.flat>0?'+':'−'}${Math.abs(dm.flat)} ${L('flat','fixo')}`:'';
+  const why=imp?L('Improved crit: max + roll','Crítico melhorado: máx. + rolagem'):(houseMode==='off'?L('Normal crit: dice rolled twice (house rule is off)','Crítico normal: dados rolados duas vezes (regra da casa desligada)'):L('Normal crit: dice rolled twice (monsters keep the normal rule)','Crítico normal: dados rolados duas vezes (monstros seguem a regra normal)'));
+  out.innerHTML=`<span class="cdt">${r.total}</span> <b>${esc(why)}</b>\n${r.parts.map(esc).join('\n')}${flat}\n${esc(L(`Average: ${fmt(av.normal)} with the normal rule, ${fmt(av.improved)} with the house rule`,`Média: ${fmt(av.normal)} com a regra normal, ${fmt(av.improved)} com a regra da casa`))}`;
+  $('#roll').textContent=r.total;hist.unshift(`${L('crit','crítico')} ${$('#cdx').value.trim()} = ${r.total}`);hist.length=Math.min(hist.length,5);$('#hist').textContent=hist.join(' · ')}
+$('#cdgo').onclick=doCrit;$('#cdx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doCrit()}});
+function houseRulesText(){const rs=camp.houserules?.rules||[];const base=rs.map(r=>`${r.title}: ${plain(r.text)}`).join(' | ');return(base?base+' | ':'')+'Critical hits: '+critRuleLine(false)}
+function afterMode(){buildGlossary();if(S())renderRef()}
+document.addEventListener('change',e=>{if(e.target.id!=='critmode')return;const m=e.target.value;if(!['players','everyone','off'].includes(m))return;houseMode=m;LS.set('dm-crit',m);save('screen/house',{critMode:m});afterMode()});
+
+/* ---------- dice ---------- */
+$('#dice').innerHTML=[4,6,8,10,12,20,100].map(d=>`<button data-d="${d}">d${d}</button>`).join('')+'<button data-d="2d6">2d6</button>';
+$('#dice').addEventListener('click',e=>{const d=e.target.dataset.d;if(!d)return;const mod=parseInt($('#mod').value,10)||0;let r,desc;
+  if(d==='2d6'){const a=rnd(6),b=rnd(6);r=a+b;desc=`2d6 (${a}+${b})`}
+  else{const n=+d,adv=+document.querySelector('[name=adv]:checked').value;const a=rnd(n);if(adv&&n===20){const b=rnd(n);r=adv>0?Math.max(a,b):Math.min(a,b);desc=`d20 ${adv>0?'adv':'dis'} (${a}, ${b})`}else{r=a;desc='d'+n}}
+  const tot=r+mod;$('#roll').textContent=tot;$('#rollnote').textContent=d!=='2d6'&&+d===20?(r===20?L('Natural 20! If this was an attack: critical hit. Use the Crit damage box below.','20 natural! Se foi um ataque: acerto crítico. Use a caixa de Dano crítico abaixo.'):r===1?L('Natural 1.','1 natural.'):''):'';hist.unshift(`${desc}${mod?(mod>0?' +':' ')+mod:''} = ${tot}`);hist.length=Math.min(hist.length,5);$('#hist').textContent=hist.join(' · ')});
+
+/* ---------- notes: one document per session, a box per section ---------- */
+function grow(t){t.style.height='auto';t.style.height=Math.max(44,t.scrollHeight+2)+'px'}
+let nt=null,pending=null;
+function payload(k){return{text:(nd.text||'').slice(0,60000),scenes:Object.fromEntries(Object.entries(nd.scenes||{}).filter(([,v])=>v&&v.trim()).map(([a,v])=>[a,v.slice(0,20000)])),session:k,at:new Date().toISOString()}}
+function queueNotes(){if(!sid)return;const k=sid;clearTimeout(nt);pending=k;nt=setTimeout(()=>{pending=null;save('notes/'+k,payload(k))},900)}
+function flushNotes(){if(pending){clearTimeout(nt);const k=pending;pending=null;save('notes/'+k,payload(k))}}
+function secTitle(id){const x=allSecs().find(y=>y.id===id);return x?(x.live?'↳ ':'')+(x.n?x.n+' · ':'')+x.title:id}
+function renderNotesTab(){const s=S();$('#noteslbl').textContent=s?L(`What happened in Session ${s.n}: ${s.title}`,`O que aconteceu na Sessão ${s.n}: ${s.title}`):L('What happened this session','O que aconteceu nesta sessão');
+  const order=allSecs().map(x=>x.id);const ids=Object.keys(nd.scenes||{}).filter(k=>nd.scenes[k]&&nd.scenes[k].trim()).sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  $('#notesum').innerHTML=ids.length?ids.map(k=>`<div class="nsum"><div class="nsh"><b>${esc(secTitle(k))}</b><button data-gosec="${esc(k)}">Edit in the Run tab</button></div><div class="nbody">${esc(nd.scenes[k])}</div></div>`).join(''):'<p class="muted" style="margin:0">No scene notes yet. Write them in the box at the bottom of each section on the Run tab.</p>';
+  if(document.activeElement!==$('#notes'))$('#notes').value=nd.text||''}
+$('#notesum').addEventListener('click',e=>{const k=e.target.dataset.gosec;if(!k)return;tab('run');const t=document.getElementById('sn-'+k);if(t){t.closest('.scene').scrollIntoView({block:'end'});t.focus()}});
+function qnTarget(){const secs=allSecs().filter(x=>(x.n||x.live)&&!x.pending);return(secs.find(x=>!done[sid+':'+x.id])||secs[secs.length-1])?.id||null}
+function paintQnTarget(){if(!$('#qnto'))return;const k=qnTarget();$('#qnto').textContent=k?'Adds to: '+secTitle(k):'Adds to: Other notes'}
+function subscribeNotes(){
+  subscribeLive();flushNotes();notesUnsub?.();notesUnsub=null;nd={text:'',scenes:{}};$('#savedmsg').textContent='';renderNotesTab();
+  if(!db||!sid)return;const mine=sid;
+  notesUnsub=db.doc('notes/'+sid).onSnapshot(d=>{if(mine!==sid)return;const v=d.exists?d.data():{};const a=document.activeElement;
+    const sc={...(v.scenes||{})};if(a?.dataset?.sn)sc[a.dataset.sn]=a.value;nd={text:a===$('#notes')?$('#notes').value:(v.text||''),scenes:sc};
+    document.querySelectorAll('#scenes [data-sn]').forEach(t=>{if(t!==a){t.value=nd.scenes[t.dataset.sn]||'';grow(t)}});renderNotesTab()},()=>{$('#sync').textContent='Lost the connection to saved notes. Reload the page to reconnect.'});
+}
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset?.sn){nd.scenes={...nd.scenes,[t.dataset.sn]:t.value};grow(t);const m=document.querySelector(`[data-snm="${CSS.escape(t.dataset.sn)}"]`);if(m)m.textContent='Saving…';queueNotes();return}
+  if(t.id==='notes'){nd.text=t.value;$('#savedmsg').textContent='Saving…';queueNotes()}});
+addEventListener('pagehide',flushNotes);
+
+/* ---------- ask Claude ---------- */
+function context(){const o=camp.overview,s=S();const parts=[];
+  parts.push(`You are the assistant of a NEW Dungeon Master, helping mid-session at the table. Campaign: "${OV().name||'Untitled campaign'}", ${settingLine()}.`);
+  if(o?.premise)parts.push('Premise: '+o.premise);
+  const m=members().filter(c=>c.name);if(m.length)parts.push('Party: '+m.map(c=>`${c.name} (${c.ancestryClass||'?'}, level ${c.level||1})${c.goal?' wants: '+c.goal:''}`).join('; '));
+  const t=camp.threads?.threads||[];if(t.length)parts.push('Background threats: '+t.map(x=>`${x.id} ${x.name}, stage ${x.stage} (${x.stages?.[x.stage-1]?.label||''}): ${x.short}`).join(' | '));
+  if(s){parts.push(`Tonight: Session ${s.n}, "${s.title}" (${STATUS[s.status]||s.status}). ${s.summary||''}`);const sc=(s.sections||[]).filter(x=>x.n).map(x=>`${x.n}. ${x.title}`).join('; ');if(sc)parts.push('Scenes: '+sc);if(s.npcs?.length)parts.push('NPCs tonight: '+s.npcs.map(n=>`${n.name} (${n.role})`).join('; '))}
+  const nn=Object.entries(nd.scenes||{}).filter(([,v])=>v&&v.trim()).map(([k,v])=>`${secTitle(k)}: ${v.trim()}`).join('\n');if(nn||nd.text?.trim())parts.push('What has happened so far tonight (DM notes):\n'+(nn+(nd.text?.trim()?'\nOther: '+nd.text.trim():'')).slice(0,2500));
+  if(LANG==='pt')parts.push('Answer in Brazilian Portuguese, using official Brazilian D&D 5e terms (CD, CA, PV, PO, vantagem, teste de resistência).');
+  parts.push('For anything about the setting (people, places, factions, gods, items, lore), the DM\'s lore sources are canon'+(srcOrder()?' (if they disagree, follow this order: '+srcOrder()+')':'')+': follow them exactly and never invent over them'+(toolsOK?'; use the search_canon tool to look things up.':'.'));
+  parts.push('The DM\'s own campaign prep (session scenes, cast, reveals, World tab, party backstories) is invented for this campaign, so it is not in the books or the wiki. It is the truth for this campaign\'s own characters, events and secrets: when a question is about them, answer from the prep, say it comes from the prep, and never contradict it. Use the search_prep tool, if you have it, for any name the canon search does not find, before saying you don\'t know. You talk only to the DM, so you may mention secrets to them, but never word anything as if it should be told to the players unless the prep says so.');
+  parts.push(`Today's in-game date: ${gameDate()}.`);
+  const hrt=houseRulesText();if(hrt)parts.push('Table house rules (apply them in rulings): '+hrt);
+  parts.push('How to answer: be quick and practical, under 150 words unless asked for more. Give a ruling or a concrete suggestion the DM can use right now, with any DC or numbers. Favor "yes, and" and fun over strict rules. Never decide what a player character does or feels. If you invent a name or detail, keep it short and say it\'s a suggestion. Plain text, no headings.');
+  return parts.join('\n').slice(0,7500)}
+const QUICK=['Give me a name for a villager','The players want to do something I didn\'t plan for','How do I run a stealth check here?','A player is quiet. How do I bring them in?','What does this monster do on its turn?'];
+let convo=[],sample=null,ctl=null;
+const QL=()=>LANG==='pt'&&window.QUICK_PT||QUICK;
+function paintQuick(){$('#quick').innerHTML=QL().map((q,i)=>`<button data-q="${i}">${esc(q)}</button>`).join('')}paintQuick();
+$('#quick').addEventListener('click',e=>{const i=e.target.dataset.q;if(i==null)return;$('#q').value=QL()[i];$('#q').focus()});
+function addMsg(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;$('#chat').append(d);$('#chat').scrollTop=1e9;return d}
+async function runAsk(q,mirror){if(!q||!sample)return;addMsg('me',q);
+  const out=addMsg('ai','Thinking…');if(mirror){mirror.hidden=false;mirror.textContent='Thinking…'}
+  const cn=await searchCanon(q,5,4000,S()?.title||'');const pp=searchPrep(q,5,3500,S()?.title||'');const qq=q+(cn?`\n\n(Relevant passages from the DM's lore sources — follow them, don't contradict them:\n${cn})`:'')+(pp?`\n\n(Relevant passages from the DM's own campaign prep — invented for this campaign, not canon, but the truth of this campaign's own characters, events and secrets:\n${pp})`:'');
+  convo.push({role:'user',content:convo.length?qq:context()+'\n\nDM\'s question: '+qq});
+  $('#askbtn').disabled=$('#qabtn').disabled=true;ctl=new AbortController();const useTools=await canTools();if(db)canonLoad();
+  try{const r=await sample(convo,{cache:false,signal:ctl.signal,...(useTools?{tools:[CANON_TOOL,PREP_TOOL]}:{}),onText:({text})=>{out.textContent=text;if(mirror)mirror.textContent=text;$('#chat').scrollTop=1e9}});out.textContent=r.text;if(mirror)mirror.textContent=r.text;convo.push({role:'assistant',content:r.text})}
+  catch(err){convo.pop();const m=err?.code==='rate_limited'?'Claude is busy right now. Try again in a minute.':err?.code==='not_granted'?'Asking Claude is turned off for this page.':(err?.text||'That didn\'t go through. Try again.');out.textContent=m;if(mirror)mirror.textContent=m;if(err?.code==='not_granted'){$('#askf').hidden=true;$('#qaf').hidden=true}}
+  finally{$('#askbtn').disabled=$('#qabtn').disabled=false}}
+$('#askf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim();$('#q').value='';runAsk(q,null)});
+$('#qaf').addEventListener('submit',e=>{e.preventDefault();const q=$('#qa').value.trim();if(!q)return;$('#qa').value='';runAsk(q,$('#qaout'))});
+$('#qa').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#qaf').requestSubmit()}});
+$('#qamore').onclick=()=>{tab('ask');$('#q').focus();$('#chat').scrollTop=1e9};
+$('#clearchat').onclick=()=>{ctl?.abort();convo=[];$('#chat').innerHTML=''};
+
+/* ---------- light / dark / auto ---------- */
+function applyTheme(t){if(!['light','dark','auto'].includes(t))t='auto';document.documentElement.style.colorScheme=t==='auto'?'':t;document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.th===t)));LS.set('dm-theme',t)}
+$('#theme').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b)applyTheme(b.dataset.th)});
+$('#theme').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const bs=[...document.querySelectorAll('#theme button')];const i=bs.findIndex(b=>b.getAttribute('aria-checked')==='true');const n=bs[(i+(e.key==='ArrowRight'?1:2))%3];applyTheme(n.dataset.th);n.focus()});
+applyTheme(LS.get('dm-theme','auto'));
+{const db_=$('#dicebox');db_.open=LS.get('dm-dice-open',true)!==false;db_.addEventListener('toggle',()=>LS.set('dm-dice-open',db_.open))}
+
+/* ---------- tabs ---------- */
+const TABS=['run','combat','enc','ref','camp','rev','maps','ask','notes'];
+function tab(t){if(!TABS.includes(t))t='run';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('#t-'+x).hidden=x!==t);LS.set('dm-tab',t);if(t==='run')requestAnimationFrame(()=>document.querySelectorAll('#scenes [data-sn]').forEach(grow))}
+$('#tabs').addEventListener('click',e=>{if(e.target.dataset.t)tab(e.target.dataset.t)});
+tab(LS.get('dm-tab','run'));
+
+/* ---------- boot ---------- */
+function paintBanner(){const b=S()?.banner||{};const im=IMG(b.img);const pos=/^[a-z0-9 %.]{1,30}$/i.test(b.pos||'')?b.pos:'center 40%';
+  const h=$('#hdr');h.style.setProperty('--banner',im?`url("${im.src}")`:'none');h.style.setProperty('--bpos',pos);$('#credit').textContent=im?String(b.credit||ART()[b.img]?.credit||''):''}
+function renderSession(){paintBanner();renderPicker();renderRun();renderRef();renderPresets();renderPlant()}
+renderCombat();renderEnc();renderSession();document.documentElement.lang=LANG==='pt'?'pt-BR':'en';document.querySelectorAll('#langsw button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.lang===LANG)));if(LANG==='pt')trTree(document.body);
+const timer=setTimeout(()=>{if(!order.length)$('#sync').textContent='Your saved campaign can\'t be reached yet. Check your connection; it will keep trying.'},10000);
+(async()=>{
+  const d=await window.claude?.use?.('db');
+  if(!d){clearTimeout(timer);$('#scenes').innerHTML='<div class="panel"><p style="margin:0">This screen loads your campaign from claude.ai. Open it there, signed in to your account.</p></div>';$('#campbody').innerHTML='';return}
+  db=d;if(LANG==='pt')subscribeTX();const fail=()=>{$('#sync').textContent='Lost the connection to saved data. Reload the page to reconnect.'};
+  db.collection('sessions').onSnapshot(qs=>{clearTimeout(timer);$('#sync').textContent='';PREP=null;sessionsRaw={};qs.docs.forEach(x=>{if(x.exists)sessionsRaw[x.id]=x.data()});applyLang(true);const before=sid;pickDefault();renderSession();if(sid!==before||!notesUnsub)subscribeNotes()},fail);
+  db.collection('campaign').onSnapshot(qs=>{PREP=null;campRaw={};qs.docs.forEach(x=>{if(x.exists)campRaw[x.id]=x.data()});camp.party=campRaw.party;applyLang(true);if(S())renderRef();if(camp.overview?.name){$('#campname').textContent=camp.overview.name;document.title=camp.overview.name+' · DM screen'}$('#subt').textContent=L('DM screen','Escudo do Mestre')+(OV().setting?' · '+OV().setting:'');renderMaps();paintBanner();renderCampaign();renderReveals();renderPlant();renderEncParty();renderRun()},fail);
+  db.doc('screen/house').onSnapshot(x=>{if(x.exists){const m=x.data().critMode;if(['players','everyone','off'].includes(m)&&m!==houseMode){houseMode=m;LS.set('dm-crit',m);afterMode()}}},fail);
+  db.doc('screen/reveals').onSnapshot(x=>{const v=x.exists?x.data():{};revDone={...(v.done||{})};renderReveals();renderPlant()},fail);
+  db.doc('screen/combat').onSnapshot(x=>{if(x.exists){const v=x.data();combat={round:v.round||1,turn:v.turn||0,list:(v.list||[]).map(c=>({...c}))};renderCombat()}},fail);
+  db.doc('screen/party').onSnapshot(x=>{if(x.exists){const v=x.data();if(Array.isArray(v.levels)&&v.levels.length){partyLv={levels:v.levels.map(n=>Math.min(20,Math.max(1,+n||1)))};renderEnc()}}},fail);
+})();
+(async()=>{sample=await window.claude?.use?.('sample');if(LANG==='pt')setTimeout(runTQ,0);if(!sample){$('#askf').hidden=true;$('#qa').disabled=true;$('#qabtn').disabled=true;$('#qaout').hidden=false;$('#qaout').textContent='Asking Claude works when this page is open on claude.ai.';$('#asknote').hidden=false;$('#asknote').textContent='Asking Claude works when this page is open on claude.ai.'}})();
+}
+</script>
