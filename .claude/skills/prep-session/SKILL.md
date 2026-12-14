@@ -39,6 +39,7 @@ Follow every rule in CLAUDE.md. The ones that are easy to miss:
 - `fights[].monsters[].m` must match a monster name exactly. Add homebrew or book monsters to `campaign/monsters` first.
 - List formatting: a block is a list only if every line is a list item. Separate blocks with blank lines. No nested lists.
 - `status: "draft"` until the DM says it's ready.
+- **A header picture**: offer the DM a `banner` for the session, a landscape that fits its mood. First choice is art from a book they own or their lore sources, then a picture they send. Crop the art only (no page footer, watermark or buyer name), upload it as an asset, add it to `campaign/art` with `kind: "banner"` and a `credit` naming the source and page, then set `banner: {"img": "<key>", "pos": "center 40%"}`. Skip it if the DM doesn't want one.
 
 ## 4. Check and save
 
