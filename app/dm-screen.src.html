@@ -253,6 +253,16 @@ header.top h1{text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:10px 0 0}
 .kv dt{font-weight:600;color:var(--mute)}
 .kv dd{margin:0}
+.craft{margin-top:22px;padding:0}
+.craft>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px}
+.craft>summary::-webkit-details-marker{display:none}
+.craft>summary::before{content:'▸';color:var(--mute);transition:transform .15s}
+.craft[open]>summary::before{transform:rotate(90deg)}
+.craft>summary b{font-size:17px}
+.craft .cl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 18px;margin:0;padding:0 16px 16px}
+.craft .cl dt{font-weight:600}
+.craft .cl dd{margin:0}
+@media(max-width:640px){.craft .cl{grid-template-columns:1fr;gap:2px}.craft .cl dd{margin-bottom:12px}}
 .threads{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
 .thread h3{font-size:18px}
 .ptin{margin:10px 0 4px;border-top:1px solid var(--line);padding-top:8px}
@@ -529,6 +539,19 @@ const castOf=n=>{const cs=camp.cast?.npcs||[];return cs.find(c=>c.name===n.name)
 const artCap=k=>{const c=pkey(k)&&ART()[k]?.credit;return c?` (${String(c)})`:''};
 const pkey=k=>/^[a-z0-9-]{1,40}$/.test(k||'')?k:null;
 const portrait=(k,name,cls='pt')=>{const m=IMG(k);return m?`<button class="${cls}" data-img="p:${esc(k)}" data-cap="${esc(name)}" aria-label="Open portrait of ${esc(name)}"><img src="${esc(m.src)}" alt="Portrait of ${esc(name)}" loading="lazy"></button>`:''};
+/* table craft: quick help for common moments at the table, folded by default */
+const CRAFT=[
+['The table goes quiet','A mesa fica em silêncio','Something happens: an NPC arrives, a noise, a door opens. Or ask one player: "What does your character want right now?"','Algo acontece: um NPC chega, um barulho, uma porta se abre. Ou pergunte a um jogador: "O que seu personagem quer agora?"'],
+['Players are stuck','Os jogadores estão travados','Give the clue for free and make the cost something else: time, a price, a danger. A stuck table is worse than an easy clue.','Dê a pista de graça e cobre outra coisa: tempo, um preço, um perigo. Uma mesa travada é pior do que uma pista fácil.'],
+['They do something unplanned','Fazem algo fora do plano','Say "yes, and" or "yes, but": let it work, with a cost or a twist. You can stall for a minute with a description while you think.','Diga "sim, e" ou "sim, mas": deixe funcionar, com um custo ou uma reviravolta. Você pode ganhar um minuto descrevendo a cena enquanto pensa.'],
+['You need a name fast','Você precisa de um nome rápido','Keep a list of ten names on paper. Give the NPC one look, one voice and one want, and write it in your notes so Claude remembers.','Tenha uma lista de dez nomes no papel. Dê ao NPC uma aparência, uma voz e um desejo, e anote nas suas notas para o Claude lembrar.'],
+['Describing a place','Descrevendo um lugar','Three sentences: what they see, one other sense (a smell, a sound), and one thing that moves. Then: "What do you do?"','Três frases: o que eles veem, outro sentido (um cheiro, um som) e algo que se mexe. Depois: "O que vocês fazem?"'],
+['Someone is quiet','Alguém está quieto','Turn to them and use their character\'s name: "While they argue, what are you doing?" Give them a choice, not a test.','Vire-se para a pessoa e use o nome do personagem: "Enquanto eles discutem, o que você está fazendo?" Dê uma escolha, não um teste.'],
+['A fight drags on','Uma luta se arrasta','When the result is clear, end it: monsters flee, surrender or bargain. Describe hits and misses, and tell the next player they\'re up after this turn.','Quando o resultado estiver claro, encerre: os monstros fogem, se rendem ou negociam. Descreva acertos e erros, e avise o próximo jogador que ele é o seguinte.'],
+['Ending the night','Encerrando a noite','Stop on a question or a surprise, not after the last fight. Ask everyone for their favorite moment and write it down.','Pare numa pergunta ou numa surpresa, não depois da última luta. Pergunte a todos qual foi o momento favorito e anote.']];
+let craftOpen=false;
+const craftHTML=()=>`<details class="panel craft" id="craft"${craftOpen?' open':''}><summary><b>${L('If… then try','Se… então tente')}</b><span class="muted">${L('Quick help when the game needs it','Ajuda rápida quando o jogo precisa')}</span></summary><dl class="cl">${CRAFT.map(c=>`<dt>${esc(L(c[0],c[1]))}</dt><dd>${esc(L(c[2],c[3]))}</dd>`).join('')}</dl></details>`;
+document.addEventListener('toggle',e=>{if(e.target.id==='craft')craftOpen=e.target.open},true);
 const RULES=[
 ['Setting a DC','Easy 10 · Medium 13–15 · Hard 20. Unsure? Use 13. Only roll when failure would be interesting.'],
 ['Advantage','Roll two d20s and take the higher (disadvantage: the lower). Grant it for clever plans, help, high ground.'],
@@ -838,7 +861,7 @@ $('#scenes').addEventListener('focusout',()=>setTimeout(()=>{if(runDirty&&!docum
 function renderRef(){const s=S();const npcs=s?.npcs||[],stats=s?.stats||[];
   $('#refbody').innerHTML=`<h2 class="h2">${s?L('NPCs in Session ','PNJs na Sessão ')+esc(s.n):L('NPCs in this session','PNJs nesta sessão')}</h2>${npcs.length?`<div class="cards">${npcs.map(n=>`<div class="panel card">${portrait(n.img,n.name)}<h3>${esc(n.name)}${srcPill(castOf(n)||n)}</h3><div class="meta">${esc(n.role)}</div>${n.looks?`<p style="margin:8px 0 4px"><b>Looks:</b> ${esc(n.looks)}</p>`:''}<p style="margin:8px 0 4px"><b>Voice:</b> ${esc(n.voice)}</p><p style="margin:0"><b>Wants:</b> ${esc(n.wants)}</p>${linksHTML(castOf(n)||n)}</div>`).join('')}</div>`:'<p class="muted">No NPC cards for this session yet. The full cast is in the Campaign tab.</p>'}
 <h2 class="h2">Stat blocks</h2>${stats.length?`<div class="cards">${stats.map(x=>`<div class="panel card stat">${portrait(x.img,x.name)}<h3>${esc(x.name)}</h3><div class="meta">${esc(x.meta)}</div>${x.looks?`<p style="margin:8px 0 0"><b>Looks:</b> ${esc(x.looks)}</p>`:''}<div class="prose">${md(x.body)}</div>${thumbs(x.img?[x.img]:[])}</div>`).join('')}</div>`:'<p class="muted">No stat blocks for this session yet. Search any monster in the Encounters tab.</p>'}
-${houseHTML()}<h2 class="h2">Rules at a glance</h2><div class="cards">${(LANG==='pt'&&window.RULES_PT||RULES).map(r=>(r[0]==='Attacks'||r[0]==='Ataques')?[r[0],critRuleLine()]:r).map(r=>`<div class="panel card"><h3 style="font-size:15px">${esc(r[0])}</h3><p style="margin:6px 0 0">${esc(r[1])}</p></div>`).join('')}</div>`;buildGlossary();linkify($('#refbody'))}
+${houseHTML()}${craftHTML()}<h2 class="h2">Rules at a glance</h2><div class="cards">${(LANG==='pt'&&window.RULES_PT||RULES).map(r=>(r[0]==='Attacks'||r[0]==='Ataques')?[r[0],critRuleLine()]:r).map(r=>`<div class="panel card"><h3 style="font-size:15px">${esc(r[0])}</h3><p style="margin:6px 0 0">${esc(r[1])}</p></div>`).join('')}</div>`;buildGlossary();linkify($('#refbody'))}
 function houseHTML(){const rs=camp.houserules?.rules||[];
   const ctl=`<label class="hr-mode">${L('Applies to','Vale para')}<select id="critmode"><option value="players"${houseMode==='players'?' selected':''}>${L('Players only','Só jogadores')}</option><option value="everyone"${houseMode==='everyone'?' selected':''}>${L('Everyone (monsters too)','Todos (monstros também)')}</option><option value="off"${houseMode==='off'?' selected':''}>${L('Off (normal crits)','Desligada (críticos normais)')}</option></select></label>`;
   return`<h2 class="h2">${L('House rules','Regras da casa')}</h2>${rs.length?`<div class="cards">${rs.map(r=>`<div class="panel card"><h3>${esc(r.title)}</h3><div class="prose">${md(r.text)}</div>${r.id==='crit'?ctl:''}${r.credit?`<p class="muted" style="margin:8px 0 0">${esc(r.credit)}</p>`:''}</div>`).join('')}</div>`:`<p class="muted">${L('No house rules saved yet. Tell Claude what you decide and it will be added here.','Nenhuma regra da casa salva ainda. Diga ao Claude o que você decidir e ela será adicionada aqui.')}</p>`}`}
